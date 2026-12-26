@@ -12,6 +12,6 @@
     <ProjectReference Include="..\..\src\Shop.Api\Shop.Api.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\..\..\database\seed\02_demo_catalog.sql" Link="Seed\02_demo_catalog.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\database\seed\*_demo_*.sql" LinkBase="Seed" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

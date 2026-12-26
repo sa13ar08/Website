@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Shop.Application.Appointments;
 using Shop.Application.Catalog;
+using Shop.Application.Configurator;
 using Shop.Application.Customers;
 using Shop.Application.Identity;
 using Shop.Infrastructure.Identity;
@@ -36,6 +37,7 @@ public static class DependencyInjection
         services.AddScoped<IProfileRepository, ProfileRepository>();
         services.AddScoped<IAddressRepository, AddressRepository>();
         services.AddScoped<ICatalogRepository, CatalogRepository>();
+        services.AddScoped<IConfiguratorRepository, ConfiguratorRepository>();
         services.AddScoped<IAppointmentRepository, AppointmentRepository>();
         services.AddSingleton(TimeProvider.System);
 

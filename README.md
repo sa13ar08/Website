@@ -2,7 +2,7 @@
 
 Online-Shop für maßgeschneiderte Kleidung. Kunden gestalten Hose, Mantel und Weste Schritt für Schritt, geben ihre Maße ein und sehen dabei immer den aktuellen Preis.
 
-> Version 8 dieser Anleitung, Stand Phase 3c. Ordner, Projekt und Datenbank heißen intern `Masskonfektion`.
+> Version 9 dieser Anleitung, Stand Phase 4a (Teil 1). Ordner, Projekt und Datenbank heißen intern `Masskonfektion`.
 
 ## Stand
 
@@ -15,7 +15,9 @@ Online-Shop für maßgeschneiderte Kleidung. Kunden gestalten Hose, Mantel und W
 | 3a | Frontend-Basis: Designsystem, Startseite, Anmelden, Registrieren, Konto | fertig |
 | 3b | Shop-Seiten: Startseite, Stoffvorschau, Produktseiten, Konto mit Profil, Passwort und Adressen | fertig |
 | 3c | Terminvereinbarung mit Anliegen, Tag und Uhrzeit | fertig |
-| 4 | Konfigurator | als Nächstes |
+| 4a, Teil 1 | Konfigurator im Backend: Optionen, Regeln, Maße, Preisberechnung | fertig |
+| 4a, Teil 2 | Entwürfe speichern und laden | als Nächstes |
+| 4b | Konfigurator-Oberfläche | geplant |
 | 5 | Warenkorb, Checkout, Zahlung, E-Mails | geplant |
 | 6 | Administration | geplant |
 | 7 | Sicherheitsprüfung und Deployment | geplant |
@@ -76,10 +78,11 @@ dotnet ef migrations add NAME --project src/Shop.Infrastructure --startup-projec
 dotnet ef migrations script --idempotent --project src/Shop.Infrastructure --startup-project src/Shop.Api --output ../database/schema/schema.sql
 ```
 
-Beispielprodukte und Stoffe einspielen, im Hauptordner:
+Beispielprodukte, Stoffe und Konfigurator einspielen, im Hauptordner:
 
 ```powershell
 sqlcmd -S localhost\SQLEXPRESS -d Masskonfektion -E -C -b -I -f 65001 -i database\seed\02_demo_catalog.sql
+sqlcmd -S localhost\SQLEXPRESS -d Masskonfektion -E -C -b -I -f 65001 -i database\seed\03_demo_configurator.sql
 ```
 
 Ein Konto wird mit `database/seed/01_assign_admin_role.sql` zum Administrator.
@@ -197,7 +200,7 @@ frontend/
 database/
   init/                   Datenbank und Logins
   schema/                 aus Migrationen erzeugtes T-SQL-Skript
-  seed/                   Beispielkatalog und Administrator
+  seed/                   Beispielkatalog, Konfigurator und Administrator
   queries/                Abfragen für den Alltag, z. B. kommende Termine
 ```
 
@@ -212,6 +215,7 @@ database/
 | „Jwt:Key fehlt“ beim Start | Den Abschnitt „JWT-Schlüssel“ ausführen. |
 | `Invalid object name` bei Anmeldung, Registrierung oder Terminen | Die Tabellen fehlen: `dotnet ef database update` ausführen. |
 | Backend startet nicht, Meldung `ErrorOnUnknownConfiguration` | Tippfehler im Abschnitt `Appointments` der `appsettings.json`. Uhrzeiten wie `09:00`, Tage wie `Monday`, Daten wie `2027-01-06` schreiben. |
+| „Dieses Produkt lässt sich zurzeit nicht online gestalten“ | Das Skript `03_demo_configurator.sql` ausführen. |
 | Fehler 429 bei der Anmeldung | Höchstens 10 Versuche je Minute. Kurz warten. |
 | Port 5080 ist belegt | Die API läuft noch in einem anderen Fenster. Sonst den Port in `backend/src/Shop.Api/Properties/launchSettings.json` ändern. |
 | „Unsere Kleidung lässt sich gerade nicht laden“ | Das Backend läuft nicht. Erst die API starten, dann die Seite neu laden. |
@@ -223,6 +227,7 @@ database/
 - `backend/src/Shop.Api/appsettings.json`: Öffnungszeiten und freie Tage für die Terminvergabe eintragen, derzeit Beispielwerte.
 - `frontend/src/routes/[legal]`: Texte für Impressum, Datenschutz und AGB ergänzen und danach `noindex` entfernen.
 - `database/seed/02_demo_catalog.sql`: Beispielprodukte, Stoffdaten und Preise durch echte ersetzen.
+- `database/seed/03_demo_configurator.sql`: Optionen, Aufpreise und Grenzwerte der Maße fachlich prüfen und ersetzen.
 
 ## Sicherheit
 

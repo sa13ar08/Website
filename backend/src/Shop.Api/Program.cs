@@ -6,6 +6,7 @@ using Shop.Api.Health;
 using Shop.Api.Middleware;
 using Shop.Application.Appointments;
 using Shop.Application.Catalog;
+using Shop.Application.Configurator;
 using Shop.Application.Customers;
 using Shop.Infrastructure;
 
@@ -27,6 +28,7 @@ builder.Services
 builder.Services.AddScoped<IProfileService, ProfileService>();
 builder.Services.AddScoped<IAddressService, AddressService>();
 builder.Services.AddScoped<ICatalogService, CatalogService>();
+builder.Services.AddScoped<IConfiguratorService, ConfiguratorService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
 // Öffnungszeiten stehen in appsettings.json. Tippfehler sollen beim Start auffallen, nicht erst

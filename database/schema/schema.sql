@@ -668,3 +668,227 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226185642_AddConfigurator'
+)
+BEGIN
+    IF SCHEMA_ID(N'configurator') IS NULL EXEC(N'CREATE SCHEMA [configurator];');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226185642_AddConfigurator'
+)
+BEGIN
+    CREATE TABLE [configurator].[ConfigurationTemplates] (
+        [Id] bigint NOT NULL IDENTITY,
+        [GarmentTypeId] bigint NOT NULL,
+        [Version] int NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        CONSTRAINT [PK_ConfigurationTemplates] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_ConfigurationTemplates_GarmentTypes_GarmentTypeId] FOREIGN KEY ([GarmentTypeId]) REFERENCES [catalog].[GarmentTypes] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226185642_AddConfigurator'
+)
+BEGIN
+    CREATE TABLE [configurator].[MeasurementDefinitions] (
+        [Id] bigint NOT NULL IDENTITY,
+        [Code] nvarchar(50) NOT NULL,
+        [Name] nvarchar(100) NOT NULL,
+        [Instruction] nvarchar(500) NOT NULL,
+        CONSTRAINT [PK_MeasurementDefinitions] PRIMARY KEY ([Id])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226185642_AddConfigurator'
+)
+BEGIN
+    CREATE TABLE [configurator].[ConfigurationSteps] (
+        [Id] bigint NOT NULL IDENTITY,
+        [TemplateId] bigint NOT NULL,
+        [Type] nvarchar(20) NOT NULL,
+        [Title] nvarchar(100) NOT NULL,
+        [SortOrder] int NOT NULL,
+        CONSTRAINT [PK_ConfigurationSteps] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_ConfigurationSteps_ConfigurationTemplates_TemplateId] FOREIGN KEY ([TemplateId]) REFERENCES [configurator].[ConfigurationTemplates] ([Id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226185642_AddConfigurator'
+)
+BEGIN
+    CREATE TABLE [configurator].[TemplateMeasurements] (
+        [TemplateId] bigint NOT NULL,
+        [MeasurementDefinitionId] bigint NOT NULL,
+        [MinCm] decimal(5,1) NOT NULL,
+        [MaxCm] decimal(5,1) NOT NULL,
+        [SortOrder] int NOT NULL,
+        CONSTRAINT [PK_TemplateMeasurements] PRIMARY KEY ([TemplateId], [MeasurementDefinitionId]),
+        CONSTRAINT [CK_TemplateMeasurements_Range] CHECK ([MinCm] > 0 AND [MinCm] < [MaxCm]),
+        CONSTRAINT [FK_TemplateMeasurements_ConfigurationTemplates_TemplateId] FOREIGN KEY ([TemplateId]) REFERENCES [configurator].[ConfigurationTemplates] ([Id]) ON DELETE CASCADE,
+        CONSTRAINT [FK_TemplateMeasurements_MeasurementDefinitions_MeasurementDefinitionId] FOREIGN KEY ([MeasurementDefinitionId]) REFERENCES [configurator].[MeasurementDefinitions] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226185642_AddConfigurator'
+)
+BEGIN
+    CREATE TABLE [configurator].[OptionGroups] (
+        [Id] bigint NOT NULL IDENTITY,
+        [StepId] bigint NOT NULL,
+        [Code] nvarchar(50) NOT NULL,
+        [Name] nvarchar(100) NOT NULL,
+        [Hint] nvarchar(300) NULL,
+        [Input] nvarchar(20) NOT NULL,
+        [IsRequired] bit NOT NULL,
+        [TextSurcharge] decimal(18,2) NOT NULL,
+        [TextMaxLength] int NULL,
+        [SortOrder] int NOT NULL,
+        CONSTRAINT [PK_OptionGroups] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_OptionGroups_TextMaxLength] CHECK (([Input] = N'Text' AND [TextMaxLength] > 0) OR ([Input] = N'Choice' AND [TextMaxLength] IS NULL)),
+        CONSTRAINT [CK_OptionGroups_TextSurcharge] CHECK ([TextSurcharge] >= 0),
+        CONSTRAINT [FK_OptionGroups_ConfigurationSteps_StepId] FOREIGN KEY ([StepId]) REFERENCES [configurator].[ConfigurationSteps] ([Id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226185642_AddConfigurator'
+)
+BEGIN
+    CREATE TABLE [configurator].[OptionValues] (
+        [Id] bigint NOT NULL IDENTITY,
+        [GroupId] bigint NOT NULL,
+        [Code] nvarchar(50) NOT NULL,
+        [Name] nvarchar(100) NOT NULL,
+        [Surcharge] decimal(18,2) NOT NULL,
+        [IsDefault] bit NOT NULL,
+        [SortOrder] int NOT NULL,
+        CONSTRAINT [PK_OptionValues] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_OptionValues_Surcharge] CHECK ([Surcharge] >= 0),
+        CONSTRAINT [FK_OptionValues_OptionGroups_GroupId] FOREIGN KEY ([GroupId]) REFERENCES [configurator].[OptionGroups] ([Id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226185642_AddConfigurator'
+)
+BEGIN
+    CREATE TABLE [configurator].[OptionExclusions] (
+        [ValueId] bigint NOT NULL,
+        [OtherValueId] bigint NOT NULL,
+        [TemplateId] bigint NOT NULL,
+        [Message] nvarchar(300) NOT NULL,
+        CONSTRAINT [PK_OptionExclusions] PRIMARY KEY ([ValueId], [OtherValueId]),
+        CONSTRAINT [CK_OptionExclusions_Values] CHECK ([ValueId] <> [OtherValueId]),
+        CONSTRAINT [FK_OptionExclusions_ConfigurationTemplates_TemplateId] FOREIGN KEY ([TemplateId]) REFERENCES [configurator].[ConfigurationTemplates] ([Id]) ON DELETE CASCADE,
+        CONSTRAINT [FK_OptionExclusions_OptionValues_OtherValueId] FOREIGN KEY ([OtherValueId]) REFERENCES [configurator].[OptionValues] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_OptionExclusions_OptionValues_ValueId] FOREIGN KEY ([ValueId]) REFERENCES [configurator].[OptionValues] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226185642_AddConfigurator'
+)
+BEGIN
+    CREATE INDEX [IX_ConfigurationSteps_TemplateId] ON [configurator].[ConfigurationSteps] ([TemplateId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226185642_AddConfigurator'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_ConfigurationTemplates_GarmentTypeId_Version] ON [configurator].[ConfigurationTemplates] ([GarmentTypeId], [Version]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226185642_AddConfigurator'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [UX_ConfigurationTemplates_GarmentTypeId_Published] ON [configurator].[ConfigurationTemplates] ([GarmentTypeId]) WHERE [Status] = N''Published''');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226185642_AddConfigurator'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_MeasurementDefinitions_Code] ON [configurator].[MeasurementDefinitions] ([Code]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226185642_AddConfigurator'
+)
+BEGIN
+    CREATE INDEX [IX_OptionExclusions_OtherValueId] ON [configurator].[OptionExclusions] ([OtherValueId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226185642_AddConfigurator'
+)
+BEGIN
+    CREATE INDEX [IX_OptionExclusions_TemplateId] ON [configurator].[OptionExclusions] ([TemplateId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226185642_AddConfigurator'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_OptionGroups_StepId_Code] ON [configurator].[OptionGroups] ([StepId], [Code]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226185642_AddConfigurator'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_OptionValues_GroupId_Code] ON [configurator].[OptionValues] ([GroupId], [Code]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226185642_AddConfigurator'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [UX_OptionValues_GroupId_Default] ON [configurator].[OptionValues] ([GroupId]) WHERE [IsDefault] = 1');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226185642_AddConfigurator'
+)
+BEGIN
+    CREATE INDEX [IX_TemplateMeasurements_MeasurementDefinitionId] ON [configurator].[TemplateMeasurements] ([MeasurementDefinitionId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226185642_AddConfigurator'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261226185642_AddConfigurator', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

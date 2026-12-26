@@ -106,3 +106,24 @@ Content-Type: application/json
   "name": "Test Kunde",
   "email": "test@example.com"
 }
+
+### 17. Konfigurator der Hose: Schritte, Optionen, Maße (200, ohne Anmeldung)
+GET {{host}}/api/v1/products/masshose/configurator
+
+### 18. Auswahl prüfen und Preis berechnen (200, 317 Euro mit einem Hinweis zu den Bundfalten)
+POST {{host}}/api/v1/configurations/quote
+Content-Type: application/json
+
+{
+  "productSlug": "masshose",
+  "fabricCode": "tweed-braun",
+  "options": {
+    "fit": "slim",
+    "front": "pleated",
+    "waistband": "belt-loops",
+    "pockets": "slanted",
+    "hem": "cuffed",
+    "monogram": "HK"
+  },
+  "measurements": { "waist": 82, "hip": 98.5, "thigh": 58, "inseam": 80 }
+}
