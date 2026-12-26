@@ -2,7 +2,7 @@
 
 Online-Shop für maßgeschneiderte Kleidung. Kunden gestalten Hose, Mantel und Weste Schritt für Schritt, geben ihre Maße ein und sehen dabei immer den aktuellen Preis.
 
-> Version 3 dieser Anleitung, Stand Phase 2b. „Maßkonfektion“ ist ein Arbeitstitel.
+> Version 4 dieser Anleitung, Stand Phase 2c. „Maßkonfektion“ ist ein Arbeitstitel.
 
 ## Stand
 
@@ -11,14 +11,14 @@ Online-Shop für maßgeschneiderte Kleidung. Kunden gestalten Hose, Mantel und W
 | 1 | Planung und Architektur | fertig |
 | 2a | Backend-Basis: Projektstruktur, Datenbankanbindung, Fehlerbehandlung, Health-Checks | fertig |
 | 2b | Anmeldung, Tokens, Rollen, Profil, Passwort, Adressen | fertig |
-| 2c | Katalog mit Produkten und Stoffen | als Nächstes |
-| 3 | Frontend | geplant |
+| 2c | Katalog mit Kategorien, Produkten, Stoffen und Preisen | fertig |
+| 3 | Frontend | als Nächstes |
 | 4 | Konfigurator | geplant |
 | 5 | Warenkorb, Checkout, Zahlung, E-Mails | geplant |
 | 6 | Administration | geplant |
 | 7 | Sicherheitsprüfung und Deployment | geplant |
 
-Es gibt noch keinen Katalog und keine Oberfläche.
+Das Backend läuft, es gibt aber noch keine Oberfläche.
 
 ## Technik
 
@@ -75,6 +75,12 @@ dotnet ef migrations add NAME --project src/Shop.Infrastructure --startup-projec
 dotnet ef migrations script --idempotent --project src/Shop.Infrastructure --startup-project src/Shop.Api --output ../database/schema/schema.sql
 ```
 
+Beispielprodukte und Stoffe einspielen, im Hauptordner:
+
+```powershell
+sqlcmd -S localhost\SQLEXPRESS -d Masskonfektion -E -C -b -I -f 65001 -i database\seed\02_demo_catalog.sql
+```
+
 Ein Konto wird mit `database/seed/01_assign_admin_role.sql` zum Administrator.
 
 ## Backend starten
@@ -107,7 +113,7 @@ Beenden mit Strg+C.
 
 Die Startadresse http://localhost:5080 selbst liefert Fehler 401. Das ist richtig so: Ohne Anmeldung ist alles gesperrt, was nicht ausdrücklich freigegeben wurde.
 
-Beispielanfragen für Registrierung und Anmeldung stehen in `backend/src/Shop.Api/Shop.Api.http`.
+Beispielanfragen für alle Endpunkte stehen in `backend/src/Shop.Api/Shop.Api.http`.
 
 ## Tests
 
@@ -136,7 +142,7 @@ backend/
 database/
   init/                   Datenbank und Logins
   schema/                 aus Migrationen erzeugtes T-SQL-Skript
-  seed/                   Stammdaten und Administrator
+  seed/                   Beispielkatalog und Administrator
 ```
 
 `Shop.Domain` kennt keine andere Schicht. Paketversionen stehen zentral in `backend/Directory.Packages.props`.

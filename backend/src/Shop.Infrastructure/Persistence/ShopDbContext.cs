@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Shop.Domain.Catalog;
 using Shop.Domain.Customers;
 using Shop.Domain.Identity;
 using Shop.Infrastructure.Identity;
@@ -13,6 +14,11 @@ public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options)
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<CustomerProfile> CustomerProfiles => Set<CustomerProfile>();
     public DbSet<Address> Addresses => Set<Address>();
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<ProductFabric> ProductFabrics => Set<ProductFabric>();
+    public DbSet<Fabric> Fabrics => Set<Fabric>();
+    public DbSet<GarmentFabricPrice> GarmentFabricPrices => Set<GarmentFabricPrice>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

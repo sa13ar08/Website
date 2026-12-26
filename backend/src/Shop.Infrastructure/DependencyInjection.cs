@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using Shop.Application.Catalog;
 using Shop.Application.Customers;
 using Shop.Application.Identity;
 using Shop.Infrastructure.Identity;
@@ -33,6 +34,7 @@ public static class DependencyInjection
         services.AddDbContext<ShopDbContext>(options => options.UseSqlServer(connectionString));
         services.AddScoped<IProfileRepository, ProfileRepository>();
         services.AddScoped<IAddressRepository, AddressRepository>();
+        services.AddScoped<ICatalogRepository, CatalogRepository>();
         services.AddSingleton(TimeProvider.System);
 
         return services.AddIdentityAndJwt(configuration);

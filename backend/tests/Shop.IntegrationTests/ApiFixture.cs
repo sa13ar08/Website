@@ -41,6 +41,10 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 
         await database.EnsureDeletedAsync();
         await database.MigrateAsync();
+
+        // Dasselbe Skript wie für die lokale Datenbank, so wird es bei jedem Lauf mitgetestet.
+        var seedScript = Path.Combine(AppContext.BaseDirectory, "Seed", "02_demo_catalog.sql");
+        await database.ExecuteSqlRawAsync(await File.ReadAllTextAsync(seedScript));
     }
 
     Task IAsyncLifetime.DisposeAsync() => Task.CompletedTask;

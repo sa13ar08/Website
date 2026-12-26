@@ -339,3 +339,284 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    IF SCHEMA_ID(N'catalog') IS NULL EXEC(N'CREATE SCHEMA [catalog];');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE TABLE [catalog].[Categories] (
+        [Id] bigint NOT NULL IDENTITY,
+        [ParentCategoryId] bigint NULL,
+        [Name] nvarchar(100) NOT NULL,
+        [Slug] nvarchar(100) NOT NULL,
+        [SortOrder] int NOT NULL,
+        CONSTRAINT [PK_Categories] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_Categories_Categories_ParentCategoryId] FOREIGN KEY ([ParentCategoryId]) REFERENCES [catalog].[Categories] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE TABLE [catalog].[FabricPriceGroups] (
+        [Id] bigint NOT NULL IDENTITY,
+        [Code] nvarchar(10) NOT NULL,
+        CONSTRAINT [PK_FabricPriceGroups] PRIMARY KEY ([Id])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE TABLE [catalog].[GarmentTypes] (
+        [Id] bigint NOT NULL IDENTITY,
+        [Code] nvarchar(50) NOT NULL,
+        [Name] nvarchar(100) NOT NULL,
+        [RequiredFabricMeters] decimal(5,2) NOT NULL,
+        CONSTRAINT [PK_GarmentTypes] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_GarmentTypes_RequiredFabricMeters] CHECK ([RequiredFabricMeters] > 0)
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE TABLE [catalog].[Materials] (
+        [Id] bigint NOT NULL IDENTITY,
+        [Name] nvarchar(100) NOT NULL,
+        CONSTRAINT [PK_Materials] PRIMARY KEY ([Id])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE TABLE [catalog].[Fabrics] (
+        [Id] bigint NOT NULL IDENTITY,
+        [FabricPriceGroupId] bigint NOT NULL,
+        [Code] nvarchar(50) NOT NULL,
+        [Name] nvarchar(100) NOT NULL,
+        [Description] nvarchar(500) NOT NULL,
+        [Color] nvarchar(20) NOT NULL,
+        [Pattern] nvarchar(20) NOT NULL,
+        [WeightGsm] int NOT NULL,
+        [StockMeters] decimal(8,2) NOT NULL,
+        [IsActive] bit NOT NULL,
+        CONSTRAINT [PK_Fabrics] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_Fabrics_StockMeters] CHECK ([StockMeters] >= 0),
+        CONSTRAINT [CK_Fabrics_WeightGsm] CHECK ([WeightGsm] > 0),
+        CONSTRAINT [FK_Fabrics_FabricPriceGroups_FabricPriceGroupId] FOREIGN KEY ([FabricPriceGroupId]) REFERENCES [catalog].[FabricPriceGroups] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE TABLE [catalog].[GarmentFabricPrices] (
+        [GarmentTypeId] bigint NOT NULL,
+        [FabricPriceGroupId] bigint NOT NULL,
+        [Surcharge] decimal(18,2) NOT NULL,
+        CONSTRAINT [PK_GarmentFabricPrices] PRIMARY KEY ([GarmentTypeId], [FabricPriceGroupId]),
+        CONSTRAINT [CK_GarmentFabricPrices_Surcharge] CHECK ([Surcharge] >= 0),
+        CONSTRAINT [FK_GarmentFabricPrices_FabricPriceGroups_FabricPriceGroupId] FOREIGN KEY ([FabricPriceGroupId]) REFERENCES [catalog].[FabricPriceGroups] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_GarmentFabricPrices_GarmentTypes_GarmentTypeId] FOREIGN KEY ([GarmentTypeId]) REFERENCES [catalog].[GarmentTypes] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE TABLE [catalog].[Products] (
+        [Id] bigint NOT NULL IDENTITY,
+        [CategoryId] bigint NOT NULL,
+        [GarmentTypeId] bigint NOT NULL,
+        [Name] nvarchar(150) NOT NULL,
+        [Slug] nvarchar(150) NOT NULL,
+        [ShortDescription] nvarchar(300) NOT NULL,
+        [Description] nvarchar(4000) NOT NULL,
+        [BasePrice] decimal(18,2) NOT NULL,
+        [IsActive] bit NOT NULL,
+        [SortOrder] int NOT NULL,
+        CONSTRAINT [PK_Products] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_Products_BasePrice] CHECK ([BasePrice] >= 0),
+        CONSTRAINT [FK_Products_Categories_CategoryId] FOREIGN KEY ([CategoryId]) REFERENCES [catalog].[Categories] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_Products_GarmentTypes_GarmentTypeId] FOREIGN KEY ([GarmentTypeId]) REFERENCES [catalog].[GarmentTypes] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE TABLE [catalog].[FabricMaterials] (
+        [FabricId] bigint NOT NULL,
+        [MaterialId] bigint NOT NULL,
+        [Percentage] int NOT NULL,
+        CONSTRAINT [PK_FabricMaterials] PRIMARY KEY ([FabricId], [MaterialId]),
+        CONSTRAINT [CK_FabricMaterials_Percentage] CHECK ([Percentage] BETWEEN 1 AND 100),
+        CONSTRAINT [FK_FabricMaterials_Fabrics_FabricId] FOREIGN KEY ([FabricId]) REFERENCES [catalog].[Fabrics] ([Id]) ON DELETE CASCADE,
+        CONSTRAINT [FK_FabricMaterials_Materials_MaterialId] FOREIGN KEY ([MaterialId]) REFERENCES [catalog].[Materials] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE TABLE [catalog].[ProductFabrics] (
+        [ProductId] bigint NOT NULL,
+        [FabricId] bigint NOT NULL,
+        [IsDefault] bit NOT NULL,
+        CONSTRAINT [PK_ProductFabrics] PRIMARY KEY ([ProductId], [FabricId]),
+        CONSTRAINT [FK_ProductFabrics_Fabrics_FabricId] FOREIGN KEY ([FabricId]) REFERENCES [catalog].[Fabrics] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_ProductFabrics_Products_ProductId] FOREIGN KEY ([ProductId]) REFERENCES [catalog].[Products] ([Id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE INDEX [IX_Categories_ParentCategoryId] ON [catalog].[Categories] ([ParentCategoryId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_Categories_Slug] ON [catalog].[Categories] ([Slug]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE INDEX [IX_FabricMaterials_MaterialId] ON [catalog].[FabricMaterials] ([MaterialId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_FabricPriceGroups_Code] ON [catalog].[FabricPriceGroups] ([Code]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_Fabrics_Code] ON [catalog].[Fabrics] ([Code]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE INDEX [IX_Fabrics_FabricPriceGroupId] ON [catalog].[Fabrics] ([FabricPriceGroupId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE INDEX [IX_GarmentFabricPrices_FabricPriceGroupId] ON [catalog].[GarmentFabricPrices] ([FabricPriceGroupId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_GarmentTypes_Code] ON [catalog].[GarmentTypes] ([Code]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_Materials_Name] ON [catalog].[Materials] ([Name]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE INDEX [IX_ProductFabrics_FabricId] ON [catalog].[ProductFabrics] ([FabricId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [UX_ProductFabrics_ProductId_Default] ON [catalog].[ProductFabrics] ([ProductId]) WHERE [IsDefault] = 1');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE INDEX [IX_Products_CategoryId_IsActive] ON [catalog].[Products] ([CategoryId], [IsActive]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE INDEX [IX_Products_GarmentTypeId] ON [catalog].[Products] ([GarmentTypeId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_Products_Slug] ON [catalog].[Products] ([Slug]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226160410_AddCatalog'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261226160410_AddCatalog', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

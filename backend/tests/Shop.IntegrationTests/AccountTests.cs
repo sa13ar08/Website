@@ -7,7 +7,8 @@ using Xunit;
 
 namespace Shop.IntegrationTests;
 
-public sealed class AccountTests(ApiFixture fixture) : IClassFixture<ApiFixture>
+[Collection(ApiCollection.Name)]
+public sealed class AccountTests(ApiFixture fixture)
 {
     private const string Password = "ein-langes-testpasswort";
     private const string Addresses = "/api/v1/me/addresses";

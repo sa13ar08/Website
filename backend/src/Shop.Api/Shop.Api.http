@@ -74,3 +74,18 @@ Content-Type: application/json
 ### 9. Adressen auflisten (200)
 GET {{host}}/api/v1/me/addresses
 Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### 10. Kategorien (200, ohne Anmeldung)
+GET {{host}}/api/v1/categories
+
+### 11. Produkte, nach Preis sortiert (200)
+GET {{host}}/api/v1/products?sort=priceAsc
+
+### 12. Produkte mit grünem Stoff (200)
+GET {{host}}/api/v1/products?color=green
+
+### 13. Produktdetails (200)
+GET {{host}}/api/v1/products/massmantel
+
+### 14. Stoffe mit Preis (200)
+GET {{host}}/api/v1/products/massmantel/fabrics

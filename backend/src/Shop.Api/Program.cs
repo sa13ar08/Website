@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Shop.Api.Extensions;
 using Shop.Api.Health;
 using Shop.Api.Middleware;
+using Shop.Application.Catalog;
 using Shop.Application.Customers;
 using Shop.Infrastructure;
 
@@ -23,6 +24,7 @@ builder.Services
 
 builder.Services.AddScoped<IProfileService, ProfileService>();
 builder.Services.AddScoped<IAddressService, AddressService>();
+builder.Services.AddScoped<ICatalogService, CatalogService>();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApiSecurity();
 
