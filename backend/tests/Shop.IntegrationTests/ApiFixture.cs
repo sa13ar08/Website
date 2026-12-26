@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -13,6 +15,12 @@ namespace Shop.IntegrationTests;
 /// </summary>
 public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    /// <summary>Liest Antworten so, wie die API sie schreibt: Aufzählungen als Text.</summary>
+    public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() }
+    };
+
     private const string TestDatabase = "Masskonfektion_Tests";
 
     // Für einen anderen Server die Umgebungsvariable SHOP_TEST_SERVER setzen.

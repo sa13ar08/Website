@@ -1,0 +1,188 @@
+<script lang="ts">
+	import { page } from '$app/state';
+	import { fabricFor, garmentFor, productPath } from '#lib/catalog.ts';
+	import FabricFacts from '#lib/components/FabricFacts.svelte';
+	import FabricSwatch from '#lib/components/FabricSwatch.svelte';
+	import GarmentDrawing from '#lib/components/GarmentDrawing.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import { formatMaterials, formatPrice } from '#lib/format.ts';
+	import { SITE_NAME } from '#lib/site.ts';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	const garment = $derived(garmentFor(data.product.categorySlug));
+
+	// Der gewählte Stoff steht in der Adresse. So lässt er sich verlinken, auch ohne JavaScript.
+	const selected = $derived(
+		data.fabrics.find((fabric) => fabric.code === page.url.searchParams.get('stoff')) ??
+			data.fabrics.find((fabric) => fabric.isDefault) ??
+			data.fabrics[0]
+	);
+</script>
+
+<svelte:head>
+	<title>{data.product.name} | {SITE_NAME}</title>
+	<meta name="description" content={data.product.description} />
+</svelte:head>
+
+<div class="wrap">
+	<a class="link" href="/#kleidung"><Icon name="left" /> Alle Kleidungsstücke</a>
+
+	<div class="columns">
+		<div class="panel">
+			{#if garment}
+				<GarmentDrawing kind={garment.kind} fabric={selected && fabricFor(selected.code)} />
+			{/if}
+		</div>
+
+		<div class="details">
+			<h1>{data.product.name}</h1>
+			<p class="description">{data.product.description}</p>
+
+			{#if selected}
+				<div aria-live="polite">
+					<p class="price tabular">{formatPrice(selected.price)}</p>
+					<p class="hint">Mit {selected.name}</p>
+				</div>
+
+				<nav aria-labelledby="fabric-choice">
+					<h2 id="fabric-choice">Stoff wählen</h2>
+					<ul>
+						{#each data.fabrics as fabric (fabric.code)}
+							<li>
+								<a
+									href={productPath(data.product.slug, fabric.code)}
+									aria-current={fabric.code === selected.code ? 'true' : undefined}
+									data-sveltekit-reset="false"
+									data-sveltekit-replacestate
+								>
+									<span class="swatch"><FabricSwatch code={fabric.code} scale={1} /></span>
+									{fabric.name}
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</nav>
+
+				<div class="fabric">
+					<p class="description">{selected.description}</p>
+					<FabricFacts
+						material={formatMaterials(selected.materials)}
+						weightGsm={selected.weightGsm}
+					/>
+				</div>
+				{#if !selected.isAvailable}
+					<p>Dieser Stoff ist zurzeit nicht verfügbar.</p>
+				{/if}
+			{/if}
+
+			<div class="notice">
+				<p>
+					Schnitt, Details und Maße legen Sie hier in Kürze selbst fest. Bis dahin machen wir das
+					gern persönlich mit Ihnen.
+				</p>
+				<a class="button" href="/termin">Termin vereinbaren</a>
+			</div>
+		</div>
+	</div>
+</div>
+
+<style lang="scss">
+	@use '../../../styles/breakpoints' as *;
+
+	.wrap {
+		padding-bottom: var(--space-section);
+	}
+
+	.columns {
+		display: grid;
+		gap: var(--space-6) var(--space-8);
+		margin-top: var(--space-3);
+
+		@media (min-width: $desktop) {
+			grid-template-columns: 1.1fr 1fr;
+			align-items: start;
+		}
+	}
+
+	.panel {
+		aspect-ratio: 4 / 5;
+		border-radius: var(--radius-m);
+		background: var(--paper-shade);
+	}
+
+	.details {
+		display: grid;
+		gap: var(--space-5);
+		max-width: var(--column-list);
+	}
+
+	.description {
+		color: var(--ink-soft);
+	}
+
+	.price {
+		font-size: var(--heading-m);
+		line-height: var(--leading-heading);
+	}
+
+	.hint {
+		color: var(--ink-soft);
+	}
+
+	h2 {
+		margin-bottom: var(--space-3);
+		font-size: var(--text-m);
+		font-weight: 600;
+		letter-spacing: 0;
+	}
+
+	ul {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+		gap: var(--space-4);
+	}
+
+	li a {
+		display: block;
+		font-size: var(--text-s);
+		line-height: 1.3;
+		text-decoration: none;
+
+		&:hover .swatch {
+			outline-color: var(--ink-soft);
+		}
+
+		&[aria-current] {
+			font-weight: 600;
+
+			.swatch {
+				outline-color: var(--ink);
+			}
+		}
+	}
+
+	.fabric {
+		display: grid;
+		gap: var(--space-3);
+	}
+
+	.swatch {
+		display: block;
+		aspect-ratio: 4 / 3;
+		margin-bottom: var(--space-2);
+		outline: 2px solid transparent;
+		outline-offset: 2px;
+		transition: outline-color var(--motion);
+	}
+
+	.notice {
+		display: grid;
+		justify-items: start;
+		gap: var(--space-4);
+		padding: var(--space-4);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-s);
+	}
+</style>

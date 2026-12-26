@@ -89,3 +89,20 @@ GET {{host}}/api/v1/products/massmantel
 
 ### 14. Stoffe mit Preis (200)
 GET {{host}}/api/v1/products/massmantel/fabrics
+
+### 15. Freie Termine (200, ohne Anmeldung)
+# @name slots
+GET {{host}}/api/v1/appointments/slots
+
+### 16. Ersten freien Termin buchen (201, vorher Anfrage 15 ausführen)
+POST {{host}}/api/v1/appointments
+Content-Type: application/json
+
+{
+  "date": "{{slots.response.body.$[0].date}}",
+  "time": "{{slots.response.body.$[0].times[0]}}",
+  "topic": "Fitting",
+  "message": "Der Ärmel ist etwas zu lang.",
+  "name": "Test Kunde",
+  "email": "test@example.com"
+}

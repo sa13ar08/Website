@@ -1,13 +1,12 @@
-import type { PagedResult, ProductListItem } from '#lib/api-types.ts';
-import { callApi } from '#lib/server/api.ts';
+import { loadCatalog } from '#lib/server/catalog.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
 	try {
-		const products = await callApi<PagedResult<ProductListItem>>(event, '/products');
-		return { products: products.items };
-	} catch {
+		return { catalog: await loadCatalog(event) };
+	} catch (cause) {
 		// Die Startseite bleibt auch ohne API erreichbar und zeigt an dieser Stelle einen Hinweis.
-		return { products: null };
+		console.error('Katalog konnte nicht geladen werden', cause);
+		return { catalog: null };
 	}
 };

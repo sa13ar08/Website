@@ -1,8 +1,8 @@
-# Maßkonfektion
+# Haidar's Änderungsschneiderei
 
 Online-Shop für maßgeschneiderte Kleidung. Kunden gestalten Hose, Mantel und Weste Schritt für Schritt, geben ihre Maße ein und sehen dabei immer den aktuellen Preis.
 
-> Version 4 dieser Anleitung, Stand Phase 2c. „Maßkonfektion“ ist ein Arbeitstitel.
+> Version 8 dieser Anleitung, Stand Phase 3c. Ordner, Projekt und Datenbank heißen intern `Masskonfektion`.
 
 ## Stand
 
@@ -12,13 +12,13 @@ Online-Shop für maßgeschneiderte Kleidung. Kunden gestalten Hose, Mantel und W
 | 2a | Backend-Basis: Projektstruktur, Datenbankanbindung, Fehlerbehandlung, Health-Checks | fertig |
 | 2b | Anmeldung, Tokens, Rollen, Profil, Passwort, Adressen | fertig |
 | 2c | Katalog mit Kategorien, Produkten, Stoffen und Preisen | fertig |
-| 3 | Frontend | als Nächstes |
-| 4 | Konfigurator | geplant |
+| 3a | Frontend-Basis: Designsystem, Startseite, Anmelden, Registrieren, Konto | fertig |
+| 3b | Shop-Seiten: Startseite, Stoffvorschau, Produktseiten, Konto mit Profil, Passwort und Adressen | fertig |
+| 3c | Terminvereinbarung mit Anliegen, Tag und Uhrzeit | fertig |
+| 4 | Konfigurator | als Nächstes |
 | 5 | Warenkorb, Checkout, Zahlung, E-Mails | geplant |
 | 6 | Administration | geplant |
 | 7 | Sicherheitsprüfung und Deployment | geplant |
-
-Das Backend läuft, es gibt aber noch keine Oberfläche.
 
 ## Technik
 
@@ -26,12 +26,13 @@ Das Backend läuft, es gibt aber noch keine Oberfläche.
 - **Datenbank:** Microsoft SQL Server 2025, T-SQL
 - **Anmeldung:** ASP.NET Core Identity, JWT und Refresh-Tokens
 - **Tests:** xUnit
-- **Frontend (geplant):** SvelteKit, TypeScript, SCSS
+- **Frontend:** SvelteKit 3, Svelte 5, TypeScript, SCSS
 
 ## Voraussetzungen
 
 - Windows 10 oder 11
 - .NET 10 SDK
+- Node.js ab Version 22.17
 - SQL Server 2025 Express mit dem Instanznamen `SQLEXPRESS`
 - SQL Server Management Studio (SSMS)
 - Visual Studio 2026 mit der Workload „ASP.NET und Webentwicklung“, alternativ VS Code oder nur die Kommandozeile
@@ -103,6 +104,50 @@ dotnet run --project src/Shop.Api
 
 Beenden mit Strg+C.
 
+## Frontend starten
+
+Das Backend muss laufen. Beim ersten Mal und nach Änderungen an `package.json` die Pakete installieren:
+
+```powershell
+cd frontend
+npm.cmd ci
+```
+
+Danach starten:
+
+```powershell
+npm.cmd run dev
+```
+
+Der Shop steht dann unter http://localhost:5173. Beenden mit Strg+C.
+
+`npm.cmd` statt `npm` vermeidet eine Sperre von PowerShell für Skripte.
+
+| Befehl | Zweck |
+| --- | --- |
+| `npm.cmd run check` | Typen und Barrierefreiheit prüfen |
+| `npm.cmd run build` | Version für den Server bauen |
+
+Läuft die API unter einer anderen Adresse, die Datei `frontend/.env` mit `API_URL=http://localhost:5080` anlegen und anpassen. In Produktion sind `API_URL` und `ORIGIN` Pflicht.
+
+Der Browser spricht nur mit dem SvelteKit-Server, dieser ruft die API auf. Die Tokens liegen in HttpOnly-Cookies und sind für JavaScript nicht lesbar.
+
+## Termine
+
+Kunden buchen unter http://localhost:5173/termin.
+
+**Öffnungszeiten ändern:** in `backend/src/Shop.Api/appsettings.json` im Abschnitt `Appointments`, danach das Backend neu starten.
+
+| Einstellung | Bedeutung |
+| --- | --- |
+| `SlotMinutes` | Länge eines Termins in Minuten |
+| `MinNoticeHours` | So viele Stunden vorher muss spätestens gebucht werden |
+| `DaysAhead` | So viele Tage im Voraus ist der Kalender offen |
+| `OpeningHours` | Wochentage auf Englisch mit Öffnungszeit. Eine Mittagspause ergibt zwei Einträge. |
+| `ClosedDates` | Feiertage und Urlaub im Format `2027-01-06` |
+
+**Gebuchte Termine ansehen oder absagen:** `database/queries/upcoming_appointments.sql` in SSMS öffnen und mit F5 ausführen. Eine Benachrichtigung per E-Mail kommt erst mit Phase 5.
+
 ## Prüfen
 
 | Adresse | Erwartung |
@@ -139,10 +184,21 @@ backend/
   tests/
     Shop.UnitTests/
     Shop.IntegrationTests/
+frontend/
+  src/
+    routes/               Seiten, je Ordner eine Adresse
+    lib/components/       wiederverwendbare Bausteine
+    lib/server/           API-Aufrufe und Sitzung, nie im Browser
+    lib/site.ts           Name, Navigation, Kontakt, Öffnungszeiten
+    lib/catalog.ts        Zeichnungen zu Kategorien und Stoffen
+    lib/countries.ts      Lieferländer, passend zu DeliveryCountries.cs
+    styles/_tokens.scss   Farben, Abstände, Schriftgrößen, Radien
+    styles/global.scss    Grundregeln und Schaltflächen
 database/
   init/                   Datenbank und Logins
   schema/                 aus Migrationen erzeugtes T-SQL-Skript
   seed/                   Beispielkatalog und Administrator
+  queries/                Abfragen für den Alltag, z. B. kommende Termine
 ```
 
 `Shop.Domain` kennt keine andere Schicht. Paketversionen stehen zentral in `backend/Directory.Packages.props`.
@@ -154,10 +210,19 @@ database/
 | `/health/ready` zeigt `Unhealthy` | Läuft der Dienst „SQL Server (SQLEXPRESS)“? Wurde `01_create_database.sql` ausgeführt? Stimmt der Servername in `appsettings.Development.json`? |
 | „Der Connection String 'ShopDatabase' fehlt“ | Das Profil `http` verwenden. Nur damit läuft die API in der Umgebung `Development`. |
 | „Jwt:Key fehlt“ beim Start | Den Abschnitt „JWT-Schlüssel“ ausführen. |
-| `Invalid object name` bei Anmeldung oder Registrierung | Die Tabellen fehlen: `dotnet ef database update` ausführen. |
+| `Invalid object name` bei Anmeldung, Registrierung oder Terminen | Die Tabellen fehlen: `dotnet ef database update` ausführen. |
+| Backend startet nicht, Meldung `ErrorOnUnknownConfiguration` | Tippfehler im Abschnitt `Appointments` der `appsettings.json`. Uhrzeiten wie `09:00`, Tage wie `Monday`, Daten wie `2027-01-06` schreiben. |
 | Fehler 429 bei der Anmeldung | Höchstens 10 Versuche je Minute. Kurz warten. |
 | Port 5080 ist belegt | Die API läuft noch in einem anderen Fenster. Sonst den Port in `backend/src/Shop.Api/Properties/launchSettings.json` ändern. |
+| „Unsere Kleidung lässt sich gerade nicht laden“ | Das Backend läuft nicht. Erst die API starten, dann die Seite neu laden. |
 | .NET 10 wird nicht gefunden | Mit `dotnet --list-sdks` prüfen, ob eine Version `10.0` installiert ist. |
+
+## Vor dem Livegang
+
+- `frontend/src/lib/site.ts`: Kontakt und Öffnungszeiten eintragen. Offene Angaben stehen in eckigen Klammern.
+- `backend/src/Shop.Api/appsettings.json`: Öffnungszeiten und freie Tage für die Terminvergabe eintragen, derzeit Beispielwerte.
+- `frontend/src/routes/[legal]`: Texte für Impressum, Datenschutz und AGB ergänzen und danach `noindex` entfernen.
+- `database/seed/02_demo_catalog.sql`: Beispielprodukte, Stoffdaten und Preise durch echte ersetzen.
 
 ## Sicherheit
 

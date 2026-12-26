@@ -1,6 +1,6 @@
 import { redirect, type RequestEvent } from '@sveltejs/kit';
 import type { AuthResponse } from '#lib/api-types.ts';
-import { ApiError, callApi } from '#lib/server/api.ts';
+import { ApiError, callApi, type ApiOptions } from '#lib/server/api.ts';
 
 const ACCESS_COOKIE = 'access_token';
 const REFRESH_COOKIE = 'refresh_token';
@@ -62,6 +62,21 @@ export function clearSession(event: RequestEvent): void {
 	event.cookies.delete(ACCESS_COOKIE, { path: '/' });
 	event.cookies.delete(REFRESH_COOKIE, { path: '/' });
 	event.locals.accessToken = null;
+}
+
+/** Wie callApi, aber für das Konto: Erkennt die API das Token nicht mehr an, geht es zur Anmeldung. */
+export async function callAccountApi<T>(
+	event: RequestEvent,
+	path: string,
+	options?: ApiOptions
+): Promise<T> {
+	try {
+		return await callApi<T>(event, path, options);
+	} catch (cause) {
+		if (!(cause instanceof ApiError) || cause.status !== 401) throw cause;
+		clearSession(event);
+		redirectToLogin(event);
+	}
 }
 
 /** Leitet zur Anmeldung um und danach wieder zurück zur aktuellen Seite. */

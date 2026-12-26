@@ -1,23 +1,4 @@
-:root {
-	--green: #2f5d4a;
-	--green-deep: #264c3c;
-	--paper: #f3f5f2;
-	--paper-shade: #dce3de;
-	--line: #b9c4bd;
-	--ink: #16211c;
-	--ink-soft: #46554d;
-	--on-green-soft: #e3ebe6;
-	--error: #a3271b;
-
-	// Maßbandgelb: nur für Maße und Fortschritt. Auf Grün die hellere Variante.
-	--tape: #e2b738;
-	--tape-on-green: #f2ce60;
-
-	--page-width: 1312px;
-	--page-padding: clamp(20px, 4.5vw, 64px);
-	--section-gap: clamp(64px, 8vw, 120px);
-	--touch: 44px;
-}
+@use 'tokens';
 
 *,
 *::before,
@@ -35,8 +16,8 @@ body {
 	background: var(--paper);
 	color: var(--ink);
 	font-family: 'Ysabeau Office Variable', 'Gill Sans', sans-serif;
-	font-size: 1.1875rem;
-	line-height: 1.5;
+	font-size: var(--text-m);
+	line-height: var(--leading-text);
 }
 
 h1,
@@ -46,42 +27,74 @@ p {
 	margin: 0;
 }
 
+p {
+	text-wrap: pretty;
+}
+
 h1,
 h2 {
 	font-weight: 300;
 	letter-spacing: -0.01em;
-	line-height: 1.1;
+	line-height: var(--leading-heading);
 	text-wrap: balance;
 }
 
 h1 {
-	font-size: clamp(2.5rem, 4.6vw, 4rem);
+	font-size: var(--heading-l);
 }
 
 h2 {
-	font-size: clamp(2.25rem, 4vw, 3.5rem);
+	font-size: var(--heading-m);
 }
 
 h3 {
-	font-size: 1.625rem;
+	font-size: var(--text-xl);
 	font-weight: 500;
 	line-height: 1.3;
+}
+
+ul,
+ol {
+	margin: 0;
+	padding: 0;
+	list-style: none;
 }
 
 a {
 	color: inherit;
 	text-decoration-thickness: 1px;
-	text-underline-offset: 6px;
+	text-underline-offset: 0.3em;
 }
 
 button,
-input {
+input,
+select,
+textarea {
 	color: inherit;
 	font: inherit;
 }
 
 svg {
 	display: block;
+}
+
+fieldset {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+legend {
+	margin-bottom: var(--space-3);
+	padding: 0;
+	font-size: var(--text-xl);
+	font-weight: 500;
+	line-height: 1.3;
+}
+
+[id] {
+	scroll-margin-top: var(--anchor-offset);
 }
 
 :focus-visible {
@@ -92,24 +105,37 @@ svg {
 .wrap {
 	max-width: var(--page-width);
 	margin-inline: auto;
-	padding-inline: var(--page-padding);
+	padding-inline: var(--space-page);
 }
 
+.section {
+	padding-top: var(--space-section);
+}
+
+.tabular {
+	font-variant-numeric: tabular-nums;
+}
+
+// Hauptaktion. Auf grünen Flächen zusätzlich "button-light".
 .button {
-	display: inline-block;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2);
 	min-height: var(--touch);
-	padding: 14px 30px;
+	padding: var(--space-3) var(--space-5);
 	border: 1px solid var(--green);
-	border-radius: 0;
+	border-radius: var(--radius-s);
 	background: var(--green);
 	color: var(--paper);
-	font-size: 1.25rem;
 	font-weight: 600;
 	line-height: 1.3;
 	text-align: center;
 	text-decoration: none;
 	cursor: pointer;
-	transition: background-color 150ms;
+	transition:
+		background-color var(--motion),
+		color var(--motion);
 
 	&:hover {
 		background: var(--green-deep);
@@ -125,10 +151,103 @@ svg {
 	}
 }
 
+.button-light {
+	border-color: var(--paper);
+	background: var(--paper);
+	color: var(--ink);
+
+	&:hover {
+		background: var(--on-green-soft);
+	}
+
+	&:focus-visible {
+		outline-color: var(--paper);
+	}
+}
+
+// Umrandet, für eine zweite Aktion auf grünen Flächen.
+.button-ghost {
+	border-color: currentColor;
+	background: transparent;
+	color: var(--paper);
+
+	&:hover {
+		background: var(--paper);
+		color: var(--ink);
+	}
+
+	&:focus-visible {
+		outline-color: var(--paper);
+	}
+}
+
+// Nebenaktion als Text mit Symbol.
+.link {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: var(--touch);
+	text-decoration-color: transparent;
+	transition: text-decoration-color var(--motion);
+
+	&:hover {
+		text-decoration-color: currentColor;
+	}
+}
+
+// Umrandet, für eine zweite Aktion auf hellen Flächen.
+.button-outline {
+	border-color: var(--ink-soft);
+	background: transparent;
+	color: var(--ink);
+
+	&:hover {
+		background: var(--paper-shade);
+	}
+}
+
+// Kleine Aktion in Listen, z. B. „Bearbeiten“. Für Links, Knöpfe und <summary>.
+.action {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--touch);
+	padding: 0;
+	border: 0;
+	background: none;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.3em;
+	cursor: pointer;
+}
+
+// Weiße Fläche für zusammengehörige Angaben.
+.panel-white {
+	padding: var(--space-5);
+	border-radius: var(--radius-m);
+	background: var(--surface);
+}
+
+// Nur für Screenreader, z. B. welche Adresse ein Knopf „Löschen“ meint.
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+// Weicher Übergang zwischen zwei Seiten, ausgelöst in +layout.svelte.
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: var(--motion-duration);
+}
+
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
 	*::after {
+		animation-delay: 0s !important;
 		animation-duration: 0.01ms !important;
 		transition-duration: 0.01ms !important;
 	}

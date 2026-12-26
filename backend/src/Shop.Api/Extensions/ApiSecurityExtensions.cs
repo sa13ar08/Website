@@ -8,6 +8,7 @@ namespace Shop.Api.Extensions;
 public static class ApiSecurityExtensions
 {
     public const string AuthRateLimit = "auth";
+    public const string BookingRateLimit = "booking";
 
     public static IServiceCollection AddApiSecurity(this IServiceCollection services)
     {
@@ -19,21 +20,26 @@ public static class ApiSecurityExtensions
         services.Configure<ForwardedHeadersOptions>(options =>
             options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
 
-        // Höchstens 10 Anmeldungen oder Registrierungen je Minute und IP-Adresse.
+        // Anmeldungen und Terminbuchungen zählen getrennt.
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            options.AddPolicy(AuthRateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
-                context.Connection.RemoteIpAddress?.ToString() ?? "unbekannt",
-                _ => new FixedWindowRateLimiterOptions
-                {
-                    PermitLimit = 10,
-                    Window = TimeSpan.FromMinutes(1)
-                }));
+            options.AddPolicy(AuthRateLimit, TenPerMinute);
+            options.AddPolicy(BookingRateLimit, TenPerMinute);
         });
 
         return services;
     }
+
+    /// <summary>Höchstens 10 Anfragen je Minute und IP-Adresse.</summary>
+    private static RateLimitPartition<string> TenPerMinute(HttpContext context) =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unbekannt",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1)
+            });
 
     public static long GetUserId(this ClaimsPrincipal user) =>
         long.TryParse(user.FindFirstValue("sub"), out var id)

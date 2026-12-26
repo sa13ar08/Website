@@ -1,19 +1,31 @@
 <script lang="ts">
-	import FabricPattern, { type FabricKind } from '#lib/components/FabricPattern.svelte';
+	import FabricPattern from '#lib/components/FabricPattern.svelte';
+	import { fabricFor } from '#lib/catalog.ts';
 
-	let { kind }: { kind: FabricKind } = $props();
+	interface Props {
+		/** Code des Stoffs aus der API. */
+		code: string;
+		scale?: number;
+	}
+
+	let { code, scale = 1.7 }: Props = $props();
 
 	const id = $props.id();
+	const kind = $derived(fabricFor(code));
 </script>
 
+<!-- Füllt das umgebende Element. Der Name des Stoffs steht immer als Text daneben. -->
 <svg aria-hidden="true">
-	<defs><FabricPattern {id} {kind} scale={1.7} /></defs>
-	<rect width="100%" height="100%" fill="url(#{id})" />
+	{#if kind}
+		<defs><FabricPattern {id} {kind} {scale} /></defs>
+		<rect width="100%" height="100%" fill="url(#{id})" />
+	{/if}
 </svg>
 
 <style>
 	svg {
 		width: 100%;
-		height: clamp(180px, 22vw, 300px);
+		height: 100%;
+		background: var(--paper-shade);
 	}
 </style>

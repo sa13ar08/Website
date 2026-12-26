@@ -620,3 +620,51 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226180944_AddAppointments'
+)
+BEGIN
+    IF SCHEMA_ID(N'scheduling') IS NULL EXEC(N'CREATE SCHEMA [scheduling];');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226180944_AddAppointments'
+)
+BEGIN
+    CREATE TABLE [scheduling].[Appointments] (
+        [Id] bigint NOT NULL IDENTITY,
+        [Date] date NOT NULL,
+        [Time] time(0) NOT NULL,
+        [Topic] nvarchar(20) NOT NULL,
+        [Message] nvarchar(1000) NULL,
+        [Name] nvarchar(200) NOT NULL,
+        [Email] nvarchar(256) NOT NULL,
+        [Phone] nvarchar(30) NULL,
+        [CreatedAt] datetime2(3) NOT NULL,
+        CONSTRAINT [PK_Appointments] PRIMARY KEY ([Id])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226180944_AddAppointments'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_Appointments_Date_Time] ON [scheduling].[Appointments] ([Date], [Time]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226180944_AddAppointments'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261226180944_AddAppointments', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

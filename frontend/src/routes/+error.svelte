@@ -22,11 +22,11 @@
 
 <style lang="scss">
 	.wrap {
-		padding-block: clamp(32px, 5vw, 72px) var(--section-gap);
+		padding-block: var(--space-6) var(--space-section);
 	}
 
 	p {
-		margin: 20px 0 32px;
+		margin: var(--space-5) 0 var(--space-6);
 		color: var(--ink-soft);
 	}
 </style>

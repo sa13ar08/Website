@@ -1,7 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using Shop.Application.Catalog;
 using Shop.Application.Common;
 using Xunit;
@@ -12,17 +10,12 @@ namespace Shop.IntegrationTests;
 [Collection(ApiCollection.Name)]
 public sealed class CatalogTests(ApiFixture fixture)
 {
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
-    {
-        Converters = { new JsonStringEnumConverter() }
-    };
-
     private readonly HttpClient _client = fixture.CreateClient();
 
     [Fact]
     public async Task Katalog_ist_ohne_Anmeldung_lesbar()
     {
-        var categories = await _client.GetFromJsonAsync<List<CategoryDto>>("/api/v1/categories", Json);
+        var categories = await _client.GetFromJsonAsync<List<CategoryDto>>("/api/v1/categories", ApiFixture.Json);
 
         Assert.Equal("hosen,maentel,westen", string.Join(",", categories!.Select(c => c.Slug)));
     }
@@ -38,7 +31,7 @@ public sealed class CatalogTests(ApiFixture fixture)
     public async Task Produktliste_filtert_und_sortiert(string query, string expectedSlugs)
     {
         var result = await _client.GetFromJsonAsync<PagedResult<ProductListItemDto>>(
-            $"/api/v1/products{query}", Json);
+            $"/api/v1/products{query}", ApiFixture.Json);
 
         Assert.Equal(expectedSlugs, string.Join(",", result!.Items.Select(p => p.Slug)));
     }
@@ -47,7 +40,7 @@ public sealed class CatalogTests(ApiFixture fixture)
     public async Task Stoffpreis_ist_Grundpreis_plus_Aufschlag()
     {
         var fabrics = await _client.GetFromJsonAsync<List<ProductFabricDto>>(
-            "/api/v1/products/massmantel/fabrics", Json);
+            "/api/v1/products/massmantel/fabrics", ApiFixture.Json);
 
         Assert.Equal(620m, Assert.Single(fabrics!, f => f.Code == "flanell-grau").Price);
         Assert.Equal(700m, Assert.Single(fabrics!, f => f.Code == "fischgrat-anthrazit").Price);

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Shop.Domain.Appointments;
 using Shop.Domain.Catalog;
 using Shop.Domain.Customers;
 using Shop.Domain.Identity;
@@ -19,6 +20,7 @@ public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options)
     public DbSet<ProductFabric> ProductFabrics => Set<ProductFabric>();
     public DbSet<Fabric> Fabrics => Set<Fabric>();
     public DbSet<GarmentFabricPrice> GarmentFabricPrices => Set<GarmentFabricPrice>();
+    public DbSet<Appointment> Appointments => Set<Appointment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

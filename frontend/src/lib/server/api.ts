@@ -8,6 +8,16 @@ interface Problem {
 	errors?: Record<string, string[]>;
 }
 
+/** Fachliche Fehler, die zu genau einem Eingabefeld gehören. */
+const FIELD_BY_CODE: Partial<Record<string, string>> = {
+	email_taken: 'email',
+	current_password_wrong: 'currentPassword',
+	postal_code_invalid: 'postalCode',
+	country_not_supported: 'countryCode',
+	slot_taken: 'time',
+	message_required: 'message'
+};
+
 export class ApiError extends Error {
 	constructor(
 		/** HTTP-Status oder 503, wenn die API nicht erreichbar ist. */
@@ -21,7 +31,7 @@ export class ApiError extends Error {
 	}
 }
 
-interface ApiOptions {
+export interface ApiOptions {
 	method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
 	body?: unknown;
 }
@@ -66,11 +76,18 @@ async function toApiError(response: Response): Promise<ApiError> {
 		if (messages[0]) fieldErrors[name.charAt(0).toLowerCase() + name.slice(1)] = messages[0];
 	}
 
-	return new ApiError(response.status, messageFor(response.status, problem), problem.code, fieldErrors);
+	const field = problem.code && FIELD_BY_CODE[problem.code];
+	if (field && problem.detail) fieldErrors[field] = problem.detail;
+
+	const inputIsWrong = response.status === 400 || Object.keys(fieldErrors).length > 0;
+	const message = inputIsWrong
+		? 'Bitte prüfen Sie Ihre Eingaben.'
+		: messageFor(response.status, problem);
+
+	return new ApiError(response.status, message, problem.code, fieldErrors);
 }
 
 function messageFor(status: number, problem: Problem): string {
-	if (status === 400) return 'Bitte prüfen Sie Ihre Eingaben.';
 	if (status === 429) return 'Zu viele Versuche. Bitte warten Sie eine Minute.';
 	// Nur Meldungen mit Code stammen aus unserer Anwendungslogik und sind für Kunden gedacht.
 	if (problem.code && problem.detail) return problem.detail;

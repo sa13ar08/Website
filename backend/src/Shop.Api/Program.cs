@@ -1,8 +1,10 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Options;
 using Shop.Api.Extensions;
 using Shop.Api.Health;
 using Shop.Api.Middleware;
+using Shop.Application.Appointments;
 using Shop.Application.Catalog;
 using Shop.Application.Customers;
 using Shop.Infrastructure;
@@ -25,6 +27,20 @@ builder.Services
 builder.Services.AddScoped<IProfileService, ProfileService>();
 builder.Services.AddScoped<IAddressService, AddressService>();
 builder.Services.AddScoped<ICatalogService, CatalogService>();
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+
+// Öffnungszeiten stehen in appsettings.json. Tippfehler sollen beim Start auffallen, nicht erst
+// durch fehlende Termine. Ohne ErrorOnUnknownConfiguration würde z. B. "9 Uhr" still übergangen.
+builder.Services.AddOptions<AppointmentSchedule>()
+    .BindConfiguration(AppointmentSchedule.SectionName, binder => binder.ErrorOnUnknownConfiguration = true)
+    .ValidateDataAnnotations()
+    .Validate(
+        schedule => TimeZoneInfo.TryFindSystemTimeZoneById(schedule.TimeZone, out _),
+        "Appointments:TimeZone ist keine bekannte Zeitzone.")
+    .ValidateOnStart();
+builder.Services.AddSingleton(services =>
+    services.GetRequiredService<IOptions<AppointmentSchedule>>().Value);
+
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApiSecurity();
 

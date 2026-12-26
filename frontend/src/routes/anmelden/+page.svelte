@@ -19,7 +19,7 @@
 		autocomplete="username"
 		maxlength={256}
 		required
-		value={form?.email}
+		value={form?.values.email}
 		error={form?.errors.email}
 	/>
 	<FormField

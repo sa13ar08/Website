@@ -1,6 +1,7 @@
-import { fail, redirect } from '@sveltejs/kit';
+import { redirect } from '@sveltejs/kit';
 import type { AuthResponse } from '#lib/api-types.ts';
-import { ApiError, callApi } from '#lib/server/api.ts';
+import { callApi } from '#lib/server/api.ts';
+import { readText, toFormError } from '#lib/server/forms.ts';
 import { startSession, targetAfterLogin } from '#lib/server/session.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -13,19 +14,17 @@ export const load: PageServerLoad = ({ locals, url }) => {
 export const actions: Actions = {
 	default: async (event) => {
 		const form = await event.request.formData();
-		const email = String(form.get('email') ?? '').trim();
+		const values = { email: readText(form, 'email') };
 		const password = String(form.get('password') ?? '');
 
 		try {
 			const tokens = await callApi<AuthResponse>(event, '/auth/login', {
 				method: 'POST',
-				body: { email, password }
+				body: { ...values, password }
 			});
 			startSession(event, tokens);
 		} catch (cause) {
-			if (!(cause instanceof ApiError)) throw cause;
-			// Das Passwort geht nie an den Browser zurück.
-			return fail(cause.status, { message: cause.message, errors: cause.fieldErrors, email });
+			return toFormError(cause, values);
 		}
 
 		redirect(303, targetAfterLogin(event.url));
