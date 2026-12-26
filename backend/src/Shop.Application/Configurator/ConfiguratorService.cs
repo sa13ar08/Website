@@ -4,10 +4,15 @@ using Shop.Domain.Configurator;
 
 namespace Shop.Application.Configurator;
 
+/// <summary>Alles, was zum Prüfen einer Auswahl nötig ist.</summary>
+public sealed record ConfiguratorData(
+    ProductDetailDto Product, IReadOnlyList<ProductFabricDto> Fabrics, ConfigurationTemplate Template);
+
 public interface IConfiguratorService
 {
     Task<ConfiguratorDto> GetAsync(string productSlug, CancellationToken cancellationToken);
     Task<QuoteDto> QuoteAsync(QuoteRequest request, CancellationToken cancellationToken);
+    Task<ConfiguratorData> LoadAsync(string productSlug, CancellationToken cancellationToken);
 }
 
 public sealed class ConfiguratorService(
@@ -22,11 +27,18 @@ public sealed class ConfiguratorService(
 
     public async Task<QuoteDto> QuoteAsync(QuoteRequest request, CancellationToken cancellationToken)
     {
-        var product = await catalogService.GetProductAsync(request.ProductSlug, cancellationToken);
-        var fabrics = await catalogService.ListFabricsAsync(product.Slug, cancellationToken);
-        var template = await GetTemplateAsync(product, cancellationToken);
+        var data = await LoadAsync(request.ProductSlug, cancellationToken);
+        return QuoteCalculator.Calculate(data.Product, data.Fabrics, data.Template, request);
+    }
 
-        return QuoteCalculator.Calculate(product, fabrics, template, request);
+    public async Task<ConfiguratorData> LoadAsync(string productSlug, CancellationToken cancellationToken)
+    {
+        var product = await catalogService.GetProductAsync(productSlug, cancellationToken);
+
+        return new ConfiguratorData(
+            product,
+            await catalogService.ListFabricsAsync(product.Slug, cancellationToken),
+            await GetTemplateAsync(product, cancellationToken));
     }
 
     private async Task<ConfigurationTemplate> GetTemplateAsync(

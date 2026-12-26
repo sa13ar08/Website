@@ -38,6 +38,7 @@ public static class DependencyInjection
         services.AddScoped<IAddressRepository, AddressRepository>();
         services.AddScoped<ICatalogRepository, CatalogRepository>();
         services.AddScoped<IConfiguratorRepository, ConfiguratorRepository>();
+        services.AddScoped<IConfigurationRepository, ConfigurationRepository>();
         services.AddScoped<IAppointmentRepository, AppointmentRepository>();
         services.AddSingleton(TimeProvider.System);
 

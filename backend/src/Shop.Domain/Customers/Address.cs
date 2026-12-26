@@ -1,6 +1,6 @@
 namespace Shop.Domain.Customers;
 
-/// <summary>Gespeicherte Adresse eines Kunden. Bestellungen kopieren sie später.</summary>
+/// <summary>Gespeicherte Adresse eines Kunden.</summary>
 public sealed class Address
 {
     public long Id { get; init; }

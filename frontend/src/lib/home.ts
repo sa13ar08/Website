@@ -46,7 +46,7 @@ export const FITTING_TIPS = {
 export const QUESTIONS = [
 	{
 		question: 'Wie lange dauert eine Maßanfertigung?',
-		answer: '[Anzahl] Wochen ab der Maßaufnahme. Den genauen Termin nennen wir Ihnen bei der Bestellung.'
+		answer: '[Anzahl] Wochen ab der Maßaufnahme. Den genauen Termin nennen wir Ihnen im Geschäft.'
 	},
 	{
 		question: 'Muss ich mich selbst messen?',
@@ -61,7 +61,8 @@ export const QUESTIONS = [
 		answer: '[Ja oder nein, und worauf dabei zu achten ist.]'
 	},
 	{
-		question: 'Wohin liefern Sie?',
-		answer: 'Nach Österreich und Deutschland. [Versandkosten und Lieferzeit.]'
+		question: 'Kann ich online bestellen und bezahlen?',
+		answer:
+			'Nein. Sie gestalten Ihr Stück hier und sehen einen ungefähren Preis. Den genauen Preis nennen wir Ihnen beim Termin, bezahlt wird im Geschäft. [Bar oder mit Karte?]'
 	}
 ];

@@ -9,6 +9,7 @@ public static class ApiSecurityExtensions
 {
     public const string AuthRateLimit = "auth";
     public const string BookingRateLimit = "booking";
+    public const string DraftRateLimit = "draft";
 
     public static IServiceCollection AddApiSecurity(this IServiceCollection services)
     {
@@ -20,12 +21,13 @@ public static class ApiSecurityExtensions
         services.Configure<ForwardedHeadersOptions>(options =>
             options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
 
-        // Anmeldungen und Terminbuchungen zählen getrennt.
+        // Anmeldungen, Terminbuchungen und neue Entwürfe zählen getrennt.
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.AddPolicy(AuthRateLimit, TenPerMinute);
             options.AddPolicy(BookingRateLimit, TenPerMinute);
+            options.AddPolicy(DraftRateLimit, TenPerMinute);
         });
 
         return services;
@@ -42,7 +44,9 @@ public static class ApiSecurityExtensions
             });
 
     public static long GetUserId(this ClaimsPrincipal user) =>
-        long.TryParse(user.FindFirstValue("sub"), out var id)
-            ? id
-            : throw new InvalidOperationException("Das Token enthält keine gültige Benutzer-ID.");
+        user.FindUserId() ?? throw new InvalidOperationException("Das Token enthält keine gültige Benutzer-ID.");
+
+    /// <summary>Für Endpunkte, die auch ohne Anmeldung funktionieren: null bei Gästen.</summary>
+    public static long? FindUserId(this ClaimsPrincipal user) =>
+        long.TryParse(user.FindFirstValue("sub"), out var id) ? id : null;
 }

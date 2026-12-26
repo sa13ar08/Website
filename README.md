@@ -1,8 +1,8 @@
 # Haidar's Änderungsschneiderei
 
-Online-Shop für maßgeschneiderte Kleidung. Kunden gestalten Hose, Mantel und Weste Schritt für Schritt, geben ihre Maße ein und sehen dabei immer den aktuellen Preis.
+Website für maßgeschneiderte Kleidung. Kunden gestalten Hose, Mantel und Weste Schritt für Schritt, geben ihre Maße ein und sehen dabei einen ungefähren Preis. Bestellt und bezahlt wird im Geschäft, nicht online.
 
-> Version 13 dieser Anleitung, Stand Phase 4a (Teil 1) mit neuer Gestaltung. Ordner, Projekt und Datenbank heißen intern `Masskonfektion`.
+> Version 14 dieser Anleitung, Stand Phase 4a. Ordner, Projekt und Datenbank heißen intern `Masskonfektion`.
 
 ## Stand
 
@@ -17,9 +17,9 @@ Online-Shop für maßgeschneiderte Kleidung. Kunden gestalten Hose, Mantel und W
 | 3c | Terminvereinbarung mit Anliegen, Tag und Uhrzeit | fertig |
 | 3d | Neue Gestaltung mit Fotos und Bewegungen, ausgebaute Startseite, Standort mit Google Maps | fertig |
 | 4a, Teil 1 | Konfigurator im Backend: Optionen, Regeln, Maße, Preisberechnung | fertig |
-| 4a, Teil 2 | Entwürfe speichern und laden | als Nächstes |
-| 4b | Konfigurator-Oberfläche | geplant |
-| 5 | Warenkorb, Checkout, Zahlung, E-Mails | geplant |
+| 4a, Teil 2 | Entwürfe speichern und laden, auch ohne Konto | fertig |
+| 4b | Konfigurator-Oberfläche | als Nächstes |
+| 5 | Entwurf mit einem Termin verbinden, E-Mails | geplant |
 | 6 | Administration | geplant |
 | 7 | Sicherheitsprüfung und Deployment | geplant |
 
@@ -162,6 +162,18 @@ Die Beispielfotos stammen von Unsplash. Deren Lizenz erlaubt die kostenlose Nutz
 
 **Reißverschlüsse:** Auf der Startseite lassen sich drei Reißverschlüsse aufziehen oder anklicken. Ihre Texte stehen in `frontend/src/lib/home.ts` (`MADE_TO_MEASURE`, `CARE_TIPS`, `FITTING_TIPS`).
 
+## Preise
+
+Alle Preise sind ungefähr und stehen auf der Website mit „ca.“. Zum Ändern `database/queries/set_prices.sql` in SSMS öffnen, die Zahlen anpassen und mit F5 ausführen. Danach die Website neu laden.
+
+## Entwürfe
+
+Kunden können eine angefangene Gestaltung speichern, auch unvollständig und ohne Konto.
+
+- **Ohne Konto:** Beim ersten Speichern bekommt der Gast ein geheimes Token. Nur damit lässt sich der Entwurf öffnen, die Datenbank kennt nur den Hash.
+- **Mit Konto:** Die Entwürfe gehören zum Konto. Nach der Anmeldung lassen sich Entwürfe aus der Zeit als Gast übernehmen.
+- **Grenzen:** höchstens 20 Entwürfe je Kunde. Entwürfe ohne Konto werden nach 90 Tagen ohne Änderung gelöscht, weil sie Körpermaße enthalten. Aufgeräumt wird, sobald jemand einen neuen Entwurf anlegt.
+
 ## Termine
 
 Kunden buchen unter http://localhost:5173/termin.
@@ -231,7 +243,7 @@ database/
   init/                   Datenbank und Logins
   schema/                 aus Migrationen erzeugtes T-SQL-Skript
   seed/                   Beispielkatalog, Konfigurator und Administrator
-  queries/                Abfragen für den Alltag, z. B. kommende Termine
+  queries/                Skripte für den Alltag, z. B. kommende Termine und Preise
 ```
 
 `Shop.Domain` kennt keine andere Schicht. Paketversionen stehen zentral in `backend/Directory.Packages.props`.
@@ -259,8 +271,9 @@ database/
 - `frontend/src/lib/about.ts`: Texte und Fotos der Seite „Über uns“ eintragen.
 - `frontend/src/lib/home.ts`: Preise, Vorstellung und Antworten eintragen.
 - Beispielfotos durch eigene ersetzen, damit Kunden echte Stücke sehen. Google Maps in den Datenschutztext aufnehmen.
-- `frontend/src/routes/[legal]`: Texte für Impressum, Datenschutz und AGB ergänzen und danach `noindex` entfernen.
+- `frontend/src/routes/[legal]`: Texte für Impressum, Datenschutz und AGB ergänzen. Der Datenschutztext muss auch die gespeicherten Maße nennen. Danach `noindex` entfernen.
 - `database/seed/02_demo_catalog.sql`: Beispielprodukte, Stoffdaten und Preise durch echte ersetzen.
+- `database/queries/set_prices.sql`: ungefähre Preise prüfen und ausführen.
 - `database/seed/03_demo_configurator.sql`: Optionen, Aufpreise und Grenzwerte der Maße fachlich prüfen und ersetzen.
 
 ## Sicherheit

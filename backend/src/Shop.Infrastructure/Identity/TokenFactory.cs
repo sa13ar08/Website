@@ -1,8 +1,8 @@
-using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using Shop.Application.Common;
 
 namespace Shop.Infrastructure.Identity;
 
@@ -41,8 +41,7 @@ public sealed class TokenFactory(IOptions<JwtOptions> options)
     }
 
     public (string Token, DateTime ExpiresAt) CreateRefreshToken(DateTime now) =>
-        (Convert.ToHexString(RandomNumberGenerator.GetBytes(32)), now.AddDays(_options.RefreshTokenDays));
+        (SecretToken.Create(), now.AddDays(_options.RefreshTokenDays));
 
-    public static string Hash(string token) =>
-        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+    public static string Hash(string token) => SecretToken.Hash(token);
 }

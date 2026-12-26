@@ -36,7 +36,7 @@ public sealed record ConfiguratorMeasurementDto(
     string Code, string Name, string Instruction, decimal MinCm, decimal MaxCm);
 
 /// <summary>
-/// Bisherige Auswahl eines Kunden, darf unvollständig sein.
+/// Bisherige Auswahl eines Kunden, darf unvollständig sein. Dient zum Berechnen und zum Speichern.
 /// Options: Code der Frage und Code der Antwort oder eingegebener Text. Measurements: Code und Zentimeter.
 /// </summary>
 public sealed record QuoteRequest(
@@ -53,7 +53,10 @@ public sealed record QuoteRequest(
     [MaxLength(50, ErrorMessage = "Es sind zu viele Maße angegeben.")]
     Dictionary<string, decimal>? Measurements);
 
-/// <summary>IsComplete bedeutet: Nichts fehlt, alles passt zusammen, das Stück ist bestellbar.</summary>
+/// <summary>
+/// Total ist ein ungefährer Preis. Den genauen nennt das Geschäft beim Termin.
+/// IsComplete bedeutet: Nichts fehlt und alles passt zusammen.
+/// </summary>
 public sealed record QuoteDto(
     IReadOnlyList<QuoteItemDto> Items,
     decimal Total,

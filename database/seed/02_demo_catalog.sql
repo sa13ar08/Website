@@ -1,5 +1,6 @@
 -- Beispieldaten für den Katalog. Vor dem Livegang durch echte Produkte, Stoffe und Preise ersetzen.
 -- Kann beliebig oft ausgeführt werden: Vorhandene Datensätze bleiben unverändert.
+-- Preise in einer vorhandenen Datenbank ändert database\queries\set_prices.sql.
 --
 -- Bewusst ohne USE und GO, denn auch die Integrationstests führen dieses Skript aus.
 -- Aufruf im Hauptordner:
@@ -36,11 +37,11 @@ INSERT INTO catalog.GarmentFabricPrices (GarmentTypeId, FabricPriceGroupId, Surc
 SELECT g.Id, pg.Id, v.Surcharge
 FROM (VALUES
     (N'trousers',  N'A',  0.00),
-    (N'trousers',  N'B', 40.00),
+    (N'trousers',  N'B', 15.00),
     (N'coat',      N'A',  0.00),
-    (N'coat',      N'B', 80.00),
+    (N'coat',      N'B', 30.00),
     (N'waistcoat', N'A',  0.00),
-    (N'waistcoat', N'B', 30.00)
+    (N'waistcoat', N'B', 10.00)
 ) AS v (GarmentCode, GroupCode, Surcharge)
 INNER JOIN catalog.GarmentTypes AS g ON g.Code = v.GarmentCode
 INNER JOIN catalog.FabricPriceGroups AS pg ON pg.Code = v.GroupCode
@@ -81,15 +82,15 @@ FROM (VALUES
     (N'hosen', N'trousers', N'Die Maßhose', N'masshose',
         N'Bund, Taschen und Saum nach Wahl.',
         N'Eine Hose, die nur nach Ihren Maßen zugeschnitten wird. Bund, Taschen und Saum bestimmen Sie selbst.',
-        240.00, 1),
+        120.00, 1),
     (N'maentel', N'coat', N'Der Maßmantel', N'massmantel',
         N'Revers, Taschen und Länge nach Wahl.',
         N'Ein Mantel, der nur nach Ihren Maßen zugeschnitten wird. Revers, Taschen und Knöpfe bestimmen Sie selbst.',
-        620.00, 2),
+        290.00, 2),
     (N'westen', N'waistcoat', N'Die Maßweste', N'massweste',
         N'Knopfleiste, Taschen und Rücken nach Wahl.',
         N'Eine Weste, die nur nach Ihren Maßen zugeschnitten wird. Knopfleiste, Taschen und Rücken bestimmen Sie selbst.',
-        190.00, 3)
+        90.00, 3)
 ) AS v (CategorySlug, GarmentCode, Name, Slug, ShortDescription, Description, BasePrice, SortOrder)
 INNER JOIN catalog.Categories AS c ON c.Slug = v.CategorySlug
 INNER JOIN catalog.GarmentTypes AS g ON g.Code = v.GarmentCode

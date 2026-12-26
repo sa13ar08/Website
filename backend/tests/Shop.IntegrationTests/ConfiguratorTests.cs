@@ -17,7 +17,7 @@ public sealed class ConfiguratorTests(ApiFixture fixture)
     [InlineData("masshose")]
     [InlineData("massmantel")]
     [InlineData("massweste")]
-    public async Task Die_Vorauswahl_ist_mit_gueltigen_Massen_bestellbar(string slug)
+    public async Task Die_Vorauswahl_ist_mit_gueltigen_Massen_vollstaendig(string slug)
     {
         var configurator = await GetConfiguratorAsync(slug);
         var fabrics = await _client.GetFromJsonAsync<List<ProductFabricDto>>(
@@ -63,8 +63,8 @@ public sealed class ConfiguratorTests(ApiFixture fixture)
             new() { ["fit"] = "slim", ["front"] = "pleated", ["hem"] = "cuffed", ["monogram"] = "HK" },
             null));
 
-        // 240 Grundpreis, 40 Stoff, 10 Bundfalten, 15 Umschlag, 12 Monogramm
-        Assert.Equal(317m, quote.Total);
+        // 120 Grundpreis, 15 Stoff, 5 Bundfalten, 8 Umschlag, 5 Monogramm
+        Assert.Equal(153m, quote.Total);
         Assert.Equal("options.front", Assert.Single(quote.Issues, i => i.Code == QuoteIssueCode.Excluded).Field);
         Assert.False(quote.IsComplete);
     }

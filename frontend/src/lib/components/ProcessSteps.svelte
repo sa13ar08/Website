@@ -4,7 +4,7 @@
 	const steps = [
 		{
 			title: 'Gestalten',
-			text: 'Sie wählen Kleidungsstück, Stoff, Schnitt und Details. Der Preis steht immer dabei.',
+			text: 'Sie wählen Kleidungsstück, Stoff, Schnitt und Details. Der ungefähre Preis steht immer dabei.',
 			scene: 'design'
 		},
 		{

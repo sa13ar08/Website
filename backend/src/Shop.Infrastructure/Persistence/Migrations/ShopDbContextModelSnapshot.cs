@@ -527,6 +527,112 @@ namespace Shop.Infrastructure.Persistence.Migrations
                     b.ToTable("ProductFabrics", "catalog");
                 });
 
+            modelBuilder.Entity("Shop.Domain.Configurator.Configuration", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<decimal>("EstimatedPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<long?>("FabricId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("GuestTokenHash")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<long>("ProductId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FabricId");
+
+                    b.HasIndex("GuestTokenHash");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Configurations", "configurator", t =>
+                        {
+                            t.HasCheckConstraint("CK_Configurations_Owner", "([UserId] IS NOT NULL AND [GuestTokenHash] IS NULL) OR ([UserId] IS NULL AND [GuestTokenHash] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Shop.Domain.Configurator.ConfigurationMeasurement", b =>
+                {
+                    b.Property<long>("ConfigurationId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("MeasurementDefinitionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal>("ValueCm")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("decimal(5,1)");
+
+                    b.HasKey("ConfigurationId", "MeasurementDefinitionId");
+
+                    b.HasIndex("MeasurementDefinitionId");
+
+                    b.ToTable("ConfigurationMeasurements", "configurator", t =>
+                        {
+                            t.HasCheckConstraint("CK_ConfigurationMeasurements_ValueCm", "[ValueCm] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Shop.Domain.Configurator.ConfigurationSelection", b =>
+                {
+                    b.Property<long>("ConfigurationId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("OptionGroupId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("OptionValueId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TextValue")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("ConfigurationId", "OptionGroupId");
+
+                    b.HasIndex("OptionGroupId");
+
+                    b.HasIndex("OptionValueId");
+
+                    b.ToTable("ConfigurationSelections", "configurator", t =>
+                        {
+                            t.HasCheckConstraint("CK_ConfigurationSelections_Answer", "([OptionValueId] IS NOT NULL AND [TextValue] IS NULL) OR ([OptionValueId] IS NULL AND [TextValue] IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Shop.Domain.Configurator.ConfigurationStep", b =>
                 {
                     b.Property<long>("Id")
@@ -1131,6 +1237,70 @@ namespace Shop.Infrastructure.Persistence.Migrations
                     b.Navigation("Fabric");
                 });
 
+            modelBuilder.Entity("Shop.Domain.Configurator.Configuration", b =>
+                {
+                    b.HasOne("Shop.Domain.Catalog.Fabric", "Fabric")
+                        .WithMany()
+                        .HasForeignKey("FabricId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Shop.Domain.Catalog.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Shop.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Fabric");
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("Shop.Domain.Configurator.ConfigurationMeasurement", b =>
+                {
+                    b.HasOne("Shop.Domain.Configurator.Configuration", null)
+                        .WithMany("Measurements")
+                        .HasForeignKey("ConfigurationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Shop.Domain.Configurator.MeasurementDefinition", "Definition")
+                        .WithMany()
+                        .HasForeignKey("MeasurementDefinitionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Definition");
+                });
+
+            modelBuilder.Entity("Shop.Domain.Configurator.ConfigurationSelection", b =>
+                {
+                    b.HasOne("Shop.Domain.Configurator.Configuration", null)
+                        .WithMany("Selections")
+                        .HasForeignKey("ConfigurationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Shop.Domain.Configurator.OptionGroup", "Group")
+                        .WithMany()
+                        .HasForeignKey("OptionGroupId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Shop.Domain.Configurator.OptionValue", "Value")
+                        .WithMany()
+                        .HasForeignKey("OptionValueId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Group");
+
+                    b.Navigation("Value");
+                });
+
             modelBuilder.Entity("Shop.Domain.Configurator.ConfigurationStep", b =>
                 {
                     b.HasOne("Shop.Domain.Configurator.ConfigurationTemplate", null)
@@ -1240,6 +1410,13 @@ namespace Shop.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Shop.Domain.Catalog.Product", b =>
                 {
                     b.Navigation("Fabrics");
+                });
+
+            modelBuilder.Entity("Shop.Domain.Configurator.Configuration", b =>
+                {
+                    b.Navigation("Measurements");
+
+                    b.Navigation("Selections");
                 });
 
             modelBuilder.Entity("Shop.Domain.Configurator.ConfigurationStep", b =>

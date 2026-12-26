@@ -110,7 +110,7 @@ Content-Type: application/json
 ### 17. Konfigurator der Hose: Schritte, Optionen, Maße (200, ohne Anmeldung)
 GET {{host}}/api/v1/products/masshose/configurator
 
-### 18. Auswahl prüfen und Preis berechnen (200, 317 Euro mit einem Hinweis zu den Bundfalten)
+### 18. Auswahl prüfen und Preis berechnen (200, ungefähr 153 Euro mit einem Hinweis zu den Bundfalten)
 POST {{host}}/api/v1/configurations/quote
 Content-Type: application/json
 
@@ -127,3 +127,39 @@ Content-Type: application/json
   },
   "measurements": { "waist": 82, "hip": 98.5, "thigh": 58, "inseam": 80 }
 }
+
+### 19. Entwurf als Gast speichern (201, die Antwort enthält einmalig ein guestToken)
+# @name draft
+POST {{host}}/api/v1/configurations
+Content-Type: application/json
+
+{
+  "productSlug": "masshose",
+  "fabricCode": "tweed-braun",
+  "options": { "fit": "wide", "hem": "cuffed" },
+  "measurements": { "waist": 88 }
+}
+
+### 20. Alle eigenen Entwürfe (200, vorher Anfrage 19 ausführen)
+GET {{host}}/api/v1/configurations
+X-Guest-Token: {{draft.response.body.$.guestToken}}
+
+### 21. Entwurf laden (200, ohne Token 404)
+GET {{host}}/api/v1/configurations/{{draft.response.body.$.configuration.publicId}}
+X-Guest-Token: {{draft.response.body.$.guestToken}}
+
+### 22. Entwurf ändern (200)
+PUT {{host}}/api/v1/configurations/{{draft.response.body.$.configuration.publicId}}
+X-Guest-Token: {{draft.response.body.$.guestToken}}
+Content-Type: application/json
+
+{
+  "productSlug": "masshose",
+  "fabricCode": "flanell-grau",
+  "options": { "fit": "slim" },
+  "measurements": { "waist": 88, "hip": 100.5 }
+}
+
+### 23. Entwurf löschen (204)
+DELETE {{host}}/api/v1/configurations/{{draft.response.body.$.configuration.publicId}}
+X-Guest-Token: {{draft.response.body.$.guestToken}}

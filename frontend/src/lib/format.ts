@@ -14,7 +14,8 @@ const weekday = new Intl.DateTimeFormat('de-AT', { weekday: 'short' });
 const shortDate = new Intl.DateTimeFormat('de-AT', { day: 'numeric', month: 'short' });
 const longDate = new Intl.DateTimeFormat('de-AT', { dateStyle: 'full' });
 
-export const formatPrice = (amount: number): string => euro.format(amount);
+/** Alle Preise auf der Website sind ungefähr. Den genauen nennt das Geschäft beim Termin. */
+export const formatPrice = (amount: number): string => `ca. ${euro.format(amount)}`;
 export const formatList = (items: string[]): string => list.format(items);
 export const formatWeight = (weightGsm: number): string => `${weightGsm} g/m²`;
 

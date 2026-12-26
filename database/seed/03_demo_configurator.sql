@@ -72,7 +72,7 @@ INNER JOIN configurator.ConfigurationSteps AS s ON s.TemplateId = n.TemplateId A
 INSERT INTO configurator.OptionGroups
     (StepId, Code, Name, Hint, Input, IsRequired, TextSurcharge, TextMaxLength, SortOrder)
 SELECT s.Id, N'monogram', N'Monogramm', N'Bis zu 3 Zeichen, innen eingestickt. Leer lassen, wenn Sie keines möchten.',
-    N'Text', 0, 12.00, 3, 1
+    N'Text', 0, 5.00, 3, 1
 FROM @new AS n
 INNER JOIN configurator.ConfigurationSteps AS s ON s.TemplateId = n.TemplateId AND s.Title = N'Persönliches';
 
@@ -83,34 +83,34 @@ FROM (VALUES
     (N'trousers',  N'fit',       N'straight',        N'Gerade',                0.00, 1, 2),
     (N'trousers',  N'fit',       N'wide',            N'Weit',                  0.00, 0, 3),
     (N'trousers',  N'front',     N'flat',            N'Ohne Falten',           0.00, 1, 1),
-    (N'trousers',  N'front',     N'pleated',         N'Mit Bundfalten',       10.00, 0, 2),
+    (N'trousers',  N'front',     N'pleated',         N'Mit Bundfalten',        5.00, 0, 2),
     (N'trousers',  N'waistband', N'belt-loops',      N'Gürtelschlaufen',       0.00, 1, 1),
-    (N'trousers',  N'waistband', N'side-adjusters',  N'Seitliche Versteller', 15.00, 0, 2),
+    (N'trousers',  N'waistband', N'side-adjusters',  N'Seitliche Versteller',  8.00, 0, 2),
     (N'trousers',  N'pockets',   N'slanted',         N'Schräg',                0.00, 1, 1),
     (N'trousers',  N'pockets',   N'seam',            N'In der Seitennaht',     0.00, 0, 2),
     (N'trousers',  N'hem',       N'plain',           N'Glatt',                 0.00, 1, 1),
-    (N'trousers',  N'hem',       N'cuffed',          N'Mit Umschlag',         15.00, 0, 2),
+    (N'trousers',  N'hem',       N'cuffed',          N'Mit Umschlag',          8.00, 0, 2),
     (N'coat',      N'fit',       N'slim',            N'Schmal',                0.00, 0, 1),
     (N'coat',      N'fit',       N'straight',        N'Gerade',                0.00, 1, 2),
     (N'coat',      N'fit',       N'wide',            N'Weit',                  0.00, 0, 3),
     (N'coat',      N'length',    N'knee',            N'Bis zum Knie',          0.00, 1, 1),
-    (N'coat',      N'length',    N'calf',            N'Bis zur Wade',         60.00, 0, 2),
+    (N'coat',      N'length',    N'calf',            N'Bis zur Wade',         25.00, 0, 2),
     (N'coat',      N'closure',   N'single-breasted', N'Einreihig',             0.00, 1, 1),
-    (N'coat',      N'closure',   N'double-breasted', N'Zweireihig',           40.00, 0, 2),
+    (N'coat',      N'closure',   N'double-breasted', N'Zweireihig',           20.00, 0, 2),
     (N'coat',      N'lapel',     N'notch',           N'Fallend',               0.00, 1, 1),
-    (N'coat',      N'lapel',     N'peak',            N'Steigend',             20.00, 0, 2),
+    (N'coat',      N'lapel',     N'peak',            N'Steigend',             10.00, 0, 2),
     (N'coat',      N'pockets',   N'flap',            N'Mit Patte',             0.00, 1, 1),
     (N'coat',      N'pockets',   N'patch',           N'Aufgesetzt',            0.00, 0, 2),
     (N'coat',      N'buttons',   N'corozo',          N'Steinnuss',             0.00, 1, 1),
-    (N'coat',      N'buttons',   N'horn',            N'Horn',                 18.00, 0, 2),
+    (N'coat',      N'buttons',   N'horn',            N'Horn',                  8.00, 0, 2),
     (N'waistcoat', N'closure',   N'single-breasted', N'Einreihig',             0.00, 1, 1),
-    (N'waistcoat', N'closure',   N'double-breasted', N'Zweireihig',           30.00, 0, 2),
+    (N'waistcoat', N'closure',   N'double-breasted', N'Zweireihig',           15.00, 0, 2),
     (N'waistcoat', N'lapel',     N'none',            N'Ohne',                  0.00, 1, 1),
-    (N'waistcoat', N'lapel',     N'notch',           N'Mit Revers',           20.00, 0, 2),
+    (N'waistcoat', N'lapel',     N'notch',           N'Mit Revers',           10.00, 0, 2),
     (N'waistcoat', N'pockets',   N'two',             N'Zwei',                  0.00, 1, 1),
-    (N'waistcoat', N'pockets',   N'four',            N'Vier',                 10.00, 0, 2),
+    (N'waistcoat', N'pockets',   N'four',            N'Vier',                  5.00, 0, 2),
     (N'waistcoat', N'back',      N'lining',          N'Aus Futterstoff',       0.00, 1, 1),
-    (N'waistcoat', N'back',      N'fabric',          N'Aus Oberstoff',        25.00, 0, 2)
+    (N'waistcoat', N'back',      N'fabric',          N'Aus Oberstoff',        10.00, 0, 2)
 ) AS v (GarmentCode, GroupCode, Code, Name, Surcharge, IsDefault, SortOrder)
 INNER JOIN catalog.GarmentTypes AS g ON g.Code = v.GarmentCode
 INNER JOIN @new AS n ON n.GarmentTypeId = g.Id

@@ -29,6 +29,7 @@ builder.Services.AddScoped<IProfileService, ProfileService>();
 builder.Services.AddScoped<IAddressService, AddressService>();
 builder.Services.AddScoped<ICatalogService, CatalogService>();
 builder.Services.AddScoped<IConfiguratorService, ConfiguratorService>();
+builder.Services.AddScoped<IConfigurationService, ConfigurationService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
 // Öffnungszeiten stehen in appsettings.json. Tippfehler sollen beim Start auffallen, nicht erst

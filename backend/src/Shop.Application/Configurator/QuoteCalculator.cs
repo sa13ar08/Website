@@ -4,9 +4,11 @@ using Shop.Domain.Configurator;
 
 namespace Shop.Application.Configurator;
 
-/// <summary>Prüft eine Auswahl und berechnet den Preis. Einzige Stelle, an der Preise entstehen.</summary>
+/// <summary>Prüft eine Auswahl und berechnet den ungefähren Preis. Einzige Stelle, an der Preise entstehen.</summary>
 public static class QuoteCalculator
 {
+    public const string FabricField = "fabric";
+
     public static QuoteDto Calculate(
         ProductDetailDto product,
         IReadOnlyList<ProductFabricDto> fabrics,
@@ -26,11 +28,9 @@ public static class QuoteCalculator
     private static void CheckFabric(
         IReadOnlyList<ProductFabricDto> fabrics, string? code, List<QuoteItemDto> items, List<QuoteIssueDto> issues)
     {
-        const string field = "fabric";
-
         if (code is null)
         {
-            issues.Add(new(field, QuoteIssueCode.Missing, "Bitte wählen Sie einen Stoff."));
+            issues.Add(new(FabricField, QuoteIssueCode.Missing, "Bitte wählen Sie einen Stoff."));
             return;
         }
 
@@ -38,7 +38,7 @@ public static class QuoteCalculator
 
         if (fabric is not { IsAvailable: true })
         {
-            issues.Add(new(field, QuoteIssueCode.Unavailable,
+            issues.Add(new(FabricField, QuoteIssueCode.Unavailable,
                 "Dieser Stoff ist zurzeit nicht verfügbar. Bitte wählen Sie einen anderen."));
         }
 

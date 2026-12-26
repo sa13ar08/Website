@@ -46,7 +46,7 @@
 			{#if selected}
 				<div aria-live="polite">
 					<p class="price tabular">{formatPrice(selected.price)}</p>
-					<p class="hint">Mit {selected.name}</p>
+					<p class="hint">Mit {selected.name}. Den genauen Preis nennen wir Ihnen beim Termin.</p>
 				</div>
 
 				<nav aria-labelledby="fabric-choice">

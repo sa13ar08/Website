@@ -892,3 +892,137 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226211309_AddConfigurations'
+)
+BEGIN
+    CREATE TABLE [configurator].[Configurations] (
+        [Id] bigint NOT NULL IDENTITY,
+        [PublicId] uniqueidentifier NOT NULL,
+        [UserId] bigint NULL,
+        [GuestTokenHash] char(64) NULL,
+        [ProductId] bigint NOT NULL,
+        [FabricId] bigint NULL,
+        [EstimatedPrice] decimal(18,2) NOT NULL,
+        [CreatedAt] datetime2(3) NOT NULL,
+        [UpdatedAt] datetime2(3) NOT NULL,
+        CONSTRAINT [PK_Configurations] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_Configurations_Owner] CHECK (([UserId] IS NOT NULL AND [GuestTokenHash] IS NULL) OR ([UserId] IS NULL AND [GuestTokenHash] IS NOT NULL)),
+        CONSTRAINT [FK_Configurations_Fabrics_FabricId] FOREIGN KEY ([FabricId]) REFERENCES [catalog].[Fabrics] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_Configurations_Products_ProductId] FOREIGN KEY ([ProductId]) REFERENCES [catalog].[Products] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_Configurations_Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [identity].[Users] ([Id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226211309_AddConfigurations'
+)
+BEGIN
+    CREATE TABLE [configurator].[ConfigurationMeasurements] (
+        [ConfigurationId] bigint NOT NULL,
+        [MeasurementDefinitionId] bigint NOT NULL,
+        [ValueCm] decimal(5,1) NOT NULL,
+        CONSTRAINT [PK_ConfigurationMeasurements] PRIMARY KEY ([ConfigurationId], [MeasurementDefinitionId]),
+        CONSTRAINT [CK_ConfigurationMeasurements_ValueCm] CHECK ([ValueCm] > 0),
+        CONSTRAINT [FK_ConfigurationMeasurements_Configurations_ConfigurationId] FOREIGN KEY ([ConfigurationId]) REFERENCES [configurator].[Configurations] ([Id]) ON DELETE CASCADE,
+        CONSTRAINT [FK_ConfigurationMeasurements_MeasurementDefinitions_MeasurementDefinitionId] FOREIGN KEY ([MeasurementDefinitionId]) REFERENCES [configurator].[MeasurementDefinitions] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226211309_AddConfigurations'
+)
+BEGIN
+    CREATE TABLE [configurator].[ConfigurationSelections] (
+        [ConfigurationId] bigint NOT NULL,
+        [OptionGroupId] bigint NOT NULL,
+        [OptionValueId] bigint NULL,
+        [TextValue] nvarchar(500) NULL,
+        CONSTRAINT [PK_ConfigurationSelections] PRIMARY KEY ([ConfigurationId], [OptionGroupId]),
+        CONSTRAINT [CK_ConfigurationSelections_Answer] CHECK (([OptionValueId] IS NOT NULL AND [TextValue] IS NULL) OR ([OptionValueId] IS NULL AND [TextValue] IS NOT NULL)),
+        CONSTRAINT [FK_ConfigurationSelections_Configurations_ConfigurationId] FOREIGN KEY ([ConfigurationId]) REFERENCES [configurator].[Configurations] ([Id]) ON DELETE CASCADE,
+        CONSTRAINT [FK_ConfigurationSelections_OptionGroups_OptionGroupId] FOREIGN KEY ([OptionGroupId]) REFERENCES [configurator].[OptionGroups] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_ConfigurationSelections_OptionValues_OptionValueId] FOREIGN KEY ([OptionValueId]) REFERENCES [configurator].[OptionValues] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226211309_AddConfigurations'
+)
+BEGIN
+    CREATE INDEX [IX_ConfigurationMeasurements_MeasurementDefinitionId] ON [configurator].[ConfigurationMeasurements] ([MeasurementDefinitionId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226211309_AddConfigurations'
+)
+BEGIN
+    CREATE INDEX [IX_Configurations_FabricId] ON [configurator].[Configurations] ([FabricId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226211309_AddConfigurations'
+)
+BEGIN
+    CREATE INDEX [IX_Configurations_GuestTokenHash] ON [configurator].[Configurations] ([GuestTokenHash]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226211309_AddConfigurations'
+)
+BEGIN
+    CREATE INDEX [IX_Configurations_ProductId] ON [configurator].[Configurations] ([ProductId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226211309_AddConfigurations'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_Configurations_PublicId] ON [configurator].[Configurations] ([PublicId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226211309_AddConfigurations'
+)
+BEGIN
+    CREATE INDEX [IX_Configurations_UserId] ON [configurator].[Configurations] ([UserId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226211309_AddConfigurations'
+)
+BEGIN
+    CREATE INDEX [IX_ConfigurationSelections_OptionGroupId] ON [configurator].[ConfigurationSelections] ([OptionGroupId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226211309_AddConfigurations'
+)
+BEGIN
+    CREATE INDEX [IX_ConfigurationSelections_OptionValueId] ON [configurator].[ConfigurationSelections] ([OptionValueId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226211309_AddConfigurations'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261226211309_AddConfigurations', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

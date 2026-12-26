@@ -24,7 +24,7 @@ public sealed class CatalogTests(ApiFixture fixture)
     [InlineData("", "masshose,massmantel,massweste")]
     [InlineData("?category=maentel", "massmantel")]
     [InlineData("?sort=priceAsc", "massweste,masshose,massmantel")]
-    [InlineData("?minPrice=200&maxPrice=300", "masshose")]
+    [InlineData("?minPrice=100&maxPrice=200", "masshose")]
     [InlineData("?color=green&pattern=plain", "massmantel")]
     [InlineData("?color=green&pattern=herringbone", "")]
     [InlineData("?page=2&pageSize=2", "massweste")]
@@ -42,8 +42,8 @@ public sealed class CatalogTests(ApiFixture fixture)
         var fabrics = await _client.GetFromJsonAsync<List<ProductFabricDto>>(
             "/api/v1/products/massmantel/fabrics", ApiFixture.Json);
 
-        Assert.Equal(620m, Assert.Single(fabrics!, f => f.Code == "flanell-grau").Price);
-        Assert.Equal(700m, Assert.Single(fabrics!, f => f.Code == "fischgrat-anthrazit").Price);
+        Assert.Equal(290m, Assert.Single(fabrics!, f => f.Code == "flanell-grau").Price);
+        Assert.Equal(320m, Assert.Single(fabrics!, f => f.Code == "fischgrat-anthrazit").Price);
         Assert.True(Assert.Single(fabrics!, f => f.IsDefault).IsAvailable);
     }
 

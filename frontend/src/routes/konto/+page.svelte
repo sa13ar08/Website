@@ -30,7 +30,7 @@
 			<AddressBlock address={data.defaultAddress} />
 			<a class="action" href="/konto/adressen">Adressen verwalten</a>
 		{:else}
-			<p>Mit einer gespeicherten Adresse geht das Bestellen später schneller.</p>
+			<p>Hinterlegen Sie eine Adresse, falls wir Ihnen etwas schicken sollen.</p>
 			<a class="action" href="/konto/adressen/neu">Adresse hinzufügen</a>
 		{/if}
 	</section>

@@ -8,7 +8,7 @@ public enum OptionInput { Choice, Text }
 
 /// <summary>
 /// Beschreibt, was Kunden an einer Kleidungsart auswählen und messen.
-/// Eine veröffentlichte Vorlage bleibt unverändert, Änderungen kommen als neue Version.
+/// An einer veröffentlichten Vorlage dürfen sich nur Aufpreise ändern, alles andere kommt als neue Version.
 /// </summary>
 public sealed class ConfigurationTemplate
 {

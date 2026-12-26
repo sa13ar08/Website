@@ -23,6 +23,7 @@ public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options)
     public DbSet<Fabric> Fabrics => Set<Fabric>();
     public DbSet<GarmentFabricPrice> GarmentFabricPrices => Set<GarmentFabricPrice>();
     public DbSet<ConfigurationTemplate> ConfigurationTemplates => Set<ConfigurationTemplate>();
+    public DbSet<Configuration> Configurations => Set<Configuration>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
