@@ -1,0 +1,14 @@
+# Geheimnisse
+.env
+
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+.vs/
+
+# Frontend
+node_modules/
+.svelte-kit/
+build/
