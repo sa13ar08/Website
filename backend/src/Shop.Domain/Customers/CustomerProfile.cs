@@ -1,0 +1,10 @@
+namespace Shop.Domain.Customers;
+
+/// <summary>Persönliche Angaben zu genau einem Benutzerkonto.</summary>
+public sealed class CustomerProfile
+{
+    public long UserId { get; init; }
+    public required string FirstName { get; set; }
+    public required string LastName { get; set; }
+    public string? Phone { get; set; }
+}

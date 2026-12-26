@@ -1,11 +1,21 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Shop.Domain.Customers;
+using Shop.Domain.Identity;
+using Shop.Infrastructure.Identity;
 
 namespace Shop.Infrastructure.Persistence;
 
-public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options) : DbContext(options)
+public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options)
+    : IdentityDbContext<ApplicationUser, IdentityRole<long>, long>(options)
 {
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<CustomerProfile> CustomerProfiles => Set<CustomerProfile>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // Muss zuerst laufen: legt das Modell von ASP.NET Core Identity an.
         base.OnModelCreating(modelBuilder);
 
         // Übernimmt alle Klassen, die IEntityTypeConfiguration<T> implementieren.

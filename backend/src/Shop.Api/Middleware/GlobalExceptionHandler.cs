@@ -48,6 +48,8 @@ public sealed class GlobalExceptionHandler(
     private static (int Status, string Title, string Code, string Detail) Map(Exception exception) =>
         exception switch
         {
+            AuthenticationFailedException e =>
+                (StatusCodes.Status401Unauthorized, "Nicht angemeldet", e.Code, e.Message),
             NotFoundException e =>
                 (StatusCodes.Status404NotFound, "Nicht gefunden", e.Code, e.Message),
             ConflictException e =>
