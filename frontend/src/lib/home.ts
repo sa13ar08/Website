@@ -1,20 +1,10 @@
 /** Texte der Startseite. Angaben in eckigen Klammern vor dem Livegang durch die echten ersetzen. */
 
-/** Preisliste für Änderungen. Zeilen lassen sich ergänzen oder löschen. */
-export const ALTERATIONS = [
-	{ name: 'Hose kürzen', price: '[Preis]' },
-	{ name: 'Bund enger oder weiter machen', price: '[Preis]' },
-	{ name: 'Reißverschluss tauschen', price: '[Preis]' },
-	{ name: 'Ärmel kürzen', price: '[Preis]' },
-	{ name: 'Mantel oder Weste taillieren', price: '[Preis]' },
-	{ name: 'Futter erneuern', price: '[Preis]' }
-];
-
 /** Vorstellung des Geschäfts, zwei bis vier Sätze. */
 export const ABOUT =
 	'[Kurze Vorstellung: Wer arbeitet hier, seit wann gibt es das Geschäft, was ist Ihnen beim Schneidern wichtig?]';
 
-/** Inhalt der drei Reißverschlüsse: Überschrift, drei kurze Hinweise und bei Bedarf ein Link. */
+/** Inhalt der Reißverschlüsse: Überschrift, drei kurze Hinweise und bei Bedarf ein Link. */
 export const MADE_TO_MEASURE = {
 	title: 'Was steckt in einem Maßstück?',
 	tips: [
@@ -43,6 +33,15 @@ export const FITTING_TIPS = {
 	link: { label: 'Termin vereinbaren', href: '/termin' }
 };
 
+export const ALTERATION_STEPS = {
+	title: 'So läuft eine Änderung ab',
+	tips: [
+		{ name: 'Vorbeibringen', text: 'Am besten frisch gewaschen, denn manche Stoffe laufen noch ein.' },
+		{ name: 'Abstecken', text: 'Sie ziehen das Stück an, wir stecken es ab und nennen Ihnen den Preis.' },
+		{ name: 'Abholen', text: 'Sie probieren es im Geschäft noch einmal an. Erst dann ist es fertig.' }
+	]
+};
+
 export const QUESTIONS = [
 	{
 		question: 'Wie lange dauert eine Maßanfertigung?',
@@ -63,6 +62,6 @@ export const QUESTIONS = [
 	{
 		question: 'Kann ich online bestellen und bezahlen?',
 		answer:
-			'Nein. Sie gestalten Ihr Stück hier und sehen einen ungefähren Preis. Den genauen Preis nennen wir Ihnen beim Termin, bezahlt wird im Geschäft. [Bar oder mit Karte?]'
+			'Nein. Sie gestalten Ihr Stück hier und sehen einen ungefähren Preis. Den genauen Preis nennen wir Ihnen beim Termin, bezahlt wird im Geschäft, bar oder mit Karte.'
 	}
 ];

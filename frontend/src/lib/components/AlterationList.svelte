@@ -1,21 +1,17 @@
 <script lang="ts">
 	import Photo from '#lib/components/Photo.svelte';
-	import { ALTERATIONS } from '#lib/home.ts';
+	import PriceList from '#lib/components/PriceList.svelte';
 </script>
 
 <div class="columns">
 	<div class="text">
 		<h2 id="alterations-title">Sitzt nicht mehr? Wir passen es an.</h2>
 		<p>Ihr Lieblingsstück muss nicht neu sein. Bringen Sie es vorbei, wir stecken es ab und sagen Ihnen vorher, was es kostet.</p>
-		<dl class="tabular">
-			{#each ALTERATIONS as item (item.name)}
-				<div>
-					<dt>{item.name}</dt>
-					<dd>{item.price}</dd>
-				</div>
-			{/each}
-		</dl>
-		<a class="button" href="/termin">Termin vereinbaren</a>
+		<PriceList />
+		<div class="actions">
+			<a class="button" href="/aenderungen">Alle Änderungen und Preise</a>
+			<a class="button button-outline" href="/termin">Termin vereinbaren</a>
+		</div>
 	</div>
 	<div class="photo cut-in"><Photo name="mannequin" sizes="(min-width: 60rem) 50vw, 100vw" /></div>
 </div>
@@ -45,23 +41,10 @@
 		font-size: var(--text-l);
 	}
 
-	dl {
-		width: 100%;
-		margin: 0;
-
-		div {
-			display: flex;
-			flex-wrap: wrap;
-			justify-content: space-between;
-			gap: 0 var(--space-4);
-			padding-block: var(--space-3);
-			border-bottom: 2px dashed var(--line);
-		}
-	}
-
-	dd {
-		margin: 0;
-		font-weight: 600;
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
 	}
 
 	.photo {

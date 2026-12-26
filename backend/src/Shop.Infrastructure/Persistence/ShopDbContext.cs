@@ -15,7 +15,6 @@ public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options)
 {
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<CustomerProfile> CustomerProfiles => Set<CustomerProfile>();
-    public DbSet<Address> Addresses => Set<Address>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<GarmentType> GarmentTypes => Set<GarmentType>();
     public DbSet<Product> Products => Set<Product>();

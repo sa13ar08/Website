@@ -1026,3 +1026,24 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226214519_RemoveAddresses'
+)
+BEGIN
+    DROP TABLE [customer].[Addresses];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226214519_RemoveAddresses'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261226214519_RemoveAddresses', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

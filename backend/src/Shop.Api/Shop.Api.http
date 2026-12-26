@@ -56,45 +56,26 @@ Content-Type: application/json
   "phone": "+43 1 234567"
 }
 
-### 8. Adresse anlegen (201)
-POST {{host}}/api/v1/me/addresses
-Authorization: Bearer {{login.response.body.$.accessToken}}
-Content-Type: application/json
-
-{
-  "firstName": "Test",
-  "lastName": "Kunde",
-  "street": "Teststraße 1",
-  "postalCode": "1010",
-  "city": "Wien",
-  "countryCode": "AT",
-  "isDefault": true
-}
-
-### 9. Adressen auflisten (200)
-GET {{host}}/api/v1/me/addresses
-Authorization: Bearer {{login.response.body.$.accessToken}}
-
-### 10. Kategorien (200, ohne Anmeldung)
+### 8. Kategorien (200, ohne Anmeldung)
 GET {{host}}/api/v1/categories
 
-### 11. Produkte, nach Preis sortiert (200)
+### 9. Produkte, nach Preis sortiert (200)
 GET {{host}}/api/v1/products?sort=priceAsc
 
-### 12. Produkte mit grünem Stoff (200)
+### 10. Produkte mit grünem Stoff (200)
 GET {{host}}/api/v1/products?color=green
 
-### 13. Produktdetails (200)
+### 11. Produktdetails (200)
 GET {{host}}/api/v1/products/massmantel
 
-### 14. Stoffe mit Preis (200)
+### 12. Stoffe mit Preis (200)
 GET {{host}}/api/v1/products/massmantel/fabrics
 
-### 15. Freie Termine (200, ohne Anmeldung)
+### 13. Freie Termine (200, ohne Anmeldung)
 # @name slots
 GET {{host}}/api/v1/appointments/slots
 
-### 16. Ersten freien Termin buchen (201, vorher Anfrage 15 ausführen)
+### 14. Ersten freien Termin buchen (201, vorher Anfrage 13 ausführen)
 POST {{host}}/api/v1/appointments
 Content-Type: application/json
 
@@ -107,10 +88,10 @@ Content-Type: application/json
   "email": "test@example.com"
 }
 
-### 17. Konfigurator der Hose: Schritte, Optionen, Maße (200, ohne Anmeldung)
+### 15. Konfigurator der Hose: Schritte, Optionen, Maße (200, ohne Anmeldung)
 GET {{host}}/api/v1/products/masshose/configurator
 
-### 18. Auswahl prüfen und Preis berechnen (200, ungefähr 153 Euro mit einem Hinweis zu den Bundfalten)
+### 16. Auswahl prüfen und Preis berechnen (200, ungefähr 153 Euro mit einem Hinweis zu den Bundfalten)
 POST {{host}}/api/v1/configurations/quote
 Content-Type: application/json
 
@@ -128,7 +109,7 @@ Content-Type: application/json
   "measurements": { "waist": 82, "hip": 98.5, "thigh": 58, "inseam": 80 }
 }
 
-### 19. Entwurf als Gast speichern (201, die Antwort enthält einmalig ein guestToken)
+### 17. Entwurf als Gast speichern (201, die Antwort enthält einmalig ein guestToken)
 # @name draft
 POST {{host}}/api/v1/configurations
 Content-Type: application/json
@@ -140,15 +121,15 @@ Content-Type: application/json
   "measurements": { "waist": 88 }
 }
 
-### 20. Alle eigenen Entwürfe (200, vorher Anfrage 19 ausführen)
+### 18. Alle eigenen Entwürfe (200, vorher Anfrage 17 ausführen)
 GET {{host}}/api/v1/configurations
 X-Guest-Token: {{draft.response.body.$.guestToken}}
 
-### 21. Entwurf laden (200, ohne Token 404)
+### 19. Entwurf laden (200, ohne Token 404)
 GET {{host}}/api/v1/configurations/{{draft.response.body.$.configuration.publicId}}
 X-Guest-Token: {{draft.response.body.$.guestToken}}
 
-### 22. Entwurf ändern (200)
+### 20. Entwurf ändern (200)
 PUT {{host}}/api/v1/configurations/{{draft.response.body.$.configuration.publicId}}
 X-Guest-Token: {{draft.response.body.$.guestToken}}
 Content-Type: application/json
@@ -160,6 +141,6 @@ Content-Type: application/json
   "measurements": { "waist": 88, "hip": 100.5 }
 }
 
-### 23. Entwurf löschen (204)
+### 21. Entwurf löschen (204)
 DELETE {{host}}/api/v1/configurations/{{draft.response.body.$.configuration.publicId}}
 X-Guest-Token: {{draft.response.body.$.guestToken}}

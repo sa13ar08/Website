@@ -8,14 +8,10 @@
 	const links = [
 		{ label: 'Übersicht', href: '/konto' },
 		{ label: 'Profil', href: '/konto/profil' },
-		{ label: 'Passwort', href: '/konto/passwort' },
-		{ label: 'Adressen', href: '/konto/adressen' }
+		{ label: 'Passwort', href: '/konto/passwort' }
 	];
 
-	// Unterseiten wie /konto/adressen/neu gehören zu ihrem Menüpunkt, aber nie zur Übersicht.
-	const isCurrent = (href: string) =>
-		page.url.pathname === href ||
-		(href !== '/konto' && page.url.pathname.startsWith(`${href}/`));
+	const isCurrent = (href: string) => page.url.pathname === href;
 </script>
 
 <div class="wrap">

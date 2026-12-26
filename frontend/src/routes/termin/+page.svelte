@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { page } from '$app/state';
+	import { findWork } from '#lib/alterations.ts';
 	import { TOPICS } from '#lib/appointments.ts';
 	import ActionForm from '#lib/components/ActionForm.svelte';
 	import BookingConfirmation from '#lib/components/BookingConfirmation.svelte';
@@ -12,8 +14,11 @@
 
 	let { data, form }: PageProps = $props();
 
+	// Von der Seite „Änderungen“ kommt die gewählte Arbeit mit.
+	const work = untrack(() => findWork(page.url.searchParams.get('arbeit')));
+
 	// Startwerte: die letzten Eingaben, falls es einen Fehler gab, sonst der erste freie Tag.
-	let topic = $state(untrack(() => form?.values?.topic ?? ''));
+	let topic = $state(untrack(() => form?.values?.topic ?? (work ? 'Alteration' : '')));
 	let date = $state(untrack(() => form?.values?.date || (data.days[0]?.date ?? '')));
 	let time = $state(untrack(() => form?.values?.time ?? ''));
 
@@ -63,7 +68,7 @@
 						hint="Zum Beispiel: Die Hose ist am Bund zu weit."
 						maxlength={1000}
 						required={topic === 'Other'}
-						value={form?.values?.message}
+						value={form?.values?.message ?? work}
 						error={form?.errors?.message}
 					/>
 				</div>

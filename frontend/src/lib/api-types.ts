@@ -61,23 +61,6 @@ export interface ProductFabric {
 	isAvailable: boolean;
 }
 
-/** Eingaben beim Anlegen und Ändern einer Adresse. */
-export interface SaveAddress {
-	firstName: string;
-	lastName: string;
-	company: string | null;
-	street: string;
-	addressLine2: string | null;
-	postalCode: string;
-	city: string;
-	countryCode: string;
-	isDefault: boolean;
-}
-
-export interface Address extends SaveAddress {
-	id: number;
-}
-
 /** Tag im Format 2026-12-29 mit freien Uhrzeiten im Format 10:30:00, Ortszeit des Geschäfts. */
 export interface AppointmentDay {
 	date: string;

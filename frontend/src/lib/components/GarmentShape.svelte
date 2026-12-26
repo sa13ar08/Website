@@ -1,5 +1,5 @@
 <script module lang="ts">
-	export type GarmentKind = 'trousers' | 'coat' | 'waistcoat';
+	export type GarmentKind = 'trousers' | 'coat' | 'waistcoat' | 'shirt' | 'button';
 
 	/** Umriss des Mantels, auch als Ausschnitt für Fotos. Der Ärmel wird an der Mitte gespiegelt. */
 	export const COAT_SLEEVE =
@@ -56,7 +56,7 @@
 	{#each [362, 440, 518] as cy (cy)}
 		<circle cx="300" {cy} r="7" fill={button} />
 	{/each}
-{:else}
+{:else if kind === 'waistcoat'}
 	<path d="M152 40C180 30 220 30 248 40L200 176Z" fill={inside} />
 	<path
 		d="M152 40L106 60C118 100 116 146 86 180C90 230 96 280 92 338L164 386L200 352L236 386L308 338C304 280 310 230 314 180C284 146 282 100 294 60L248 40L200 176Z"
@@ -66,4 +66,26 @@
 	{#each [196, 230, 264, 298, 332] as cy (cy)}
 		<circle cx="202" {cy} r="4.6" fill={button} />
 	{/each}
+{:else if kind === 'shirt'}
+	{@render pair('M118 92C92 102 80 122 74 156C64 210 56 268 52 330L92 336C98 290 108 240 120 200C116 165 116 130 118 92Z')}
+	<path
+		d="M160 62L118 92C116 130 116 165 120 200C122 270 120 330 116 392C170 402 230 402 284 392C280 330 278 270 280 200C284 165 284 130 282 92L240 62Z"
+	/>
+	<path d="M160 62C180 72 220 72 240 62M192 100V399M208 100V399M226 152H262V188L244 196L226 188Z" fill="none" />
+	{@render pair('M160 62L150 84L178 118L200 96Z')}
+	{@render pair('M55 306L95 311')}
+	{#each [132, 184, 236, 288, 340] as cy (cy)}
+		<circle cx="200" {cy} r="4.6" fill={button} />
+	{/each}
+{:else}
+	<circle cx="200" cy="200" r="78" />
+	<circle cx="200" cy="200" r="60" fill="none" />
+	{#each [172, 228] as cx (cx)}
+		{#each [172, 228] as cy (cy)}
+			<circle {cx} {cy} r="9" />
+		{/each}
+	{/each}
+	<!-- Knopflöcher oben und unten, geflickte Stellen links und rechts. -->
+	<path d="M120 98H280V114H120ZM120 286H280V302H120Z" />
+	<path d="M78 172H106V228H78ZM294 172H322V228H294Z" stroke-dasharray="6 5" />
 {/if}

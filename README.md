@@ -2,7 +2,7 @@
 
 Website für maßgeschneiderte Kleidung. Kunden gestalten Hose, Mantel und Weste Schritt für Schritt, geben ihre Maße ein und sehen dabei einen ungefähren Preis. Bestellt und bezahlt wird im Geschäft, nicht online.
 
-> Version 14 dieser Anleitung, Stand Phase 4a. Ordner, Projekt und Datenbank heißen intern `Masskonfektion`.
+> Version 15 dieser Anleitung, Stand Phase 4a. Ordner, Projekt und Datenbank heißen intern `Masskonfektion`.
 
 ## Stand
 
@@ -10,10 +10,10 @@ Website für maßgeschneiderte Kleidung. Kunden gestalten Hose, Mantel und Weste
 | --- | --- | --- |
 | 1 | Planung und Architektur | fertig |
 | 2a | Backend-Basis: Projektstruktur, Datenbankanbindung, Fehlerbehandlung, Health-Checks | fertig |
-| 2b | Anmeldung, Tokens, Rollen, Profil, Passwort, Adressen | fertig |
+| 2b | Anmeldung, Tokens, Rollen, Profil, Passwort | fertig |
 | 2c | Katalog mit Kategorien, Produkten, Stoffen und Preisen | fertig |
 | 3a | Frontend-Basis: Designsystem, Startseite, Anmelden, Registrieren, Konto | fertig |
-| 3b | Shop-Seiten: Startseite, Stoffvorschau, Produktseiten, Konto mit Profil, Passwort und Adressen | fertig |
+| 3b | Shop-Seiten: Startseite, Stoffvorschau, Produktseiten, Konto mit Profil und Passwort | fertig |
 | 3c | Terminvereinbarung mit Anliegen, Tag und Uhrzeit | fertig |
 | 3d | Neue Gestaltung mit Fotos und Bewegungen, ausgebaute Startseite, Standort mit Google Maps | fertig |
 | 4a, Teil 1 | Konfigurator im Backend: Optionen, Regeln, Maße, Preisberechnung | fertig |
@@ -147,7 +147,8 @@ Der Browser spricht nur mit dem SvelteKit-Server, dieser ruft die API auf. Die T
 
 | Was | Datei |
 | --- | --- |
-| Preisliste für Änderungen, Vorstellung, häufige Fragen | `frontend/src/lib/home.ts` |
+| Änderungsarbeiten mit Preisen | `frontend/src/lib/alterations.ts` |
+| Vorstellung, häufige Fragen, Reißverschlüsse | `frontend/src/lib/home.ts` |
 | Texte und Fotos der Seite „Über uns“ | `frontend/src/lib/about.ts` |
 | Adresse, Telefon, Öffnungszeiten, Anfahrt, Suchtext für Google Maps | `frontend/src/lib/site.ts` |
 | Fotos mit Bildbeschreibung und Ausschnitt | `frontend/src/lib/photos.json` |
@@ -160,7 +161,7 @@ Die Beispielfotos stammen von Unsplash. Deren Lizenz erlaubt die kostenlose Nutz
 
 **Tag und Nacht:** Die Seite startet immer in der Nachtansicht. Wer umschaltet, behält seine Wahl über das Cookie `theme`, bis der Browser geschlossen wird. Die Farben beider Ansichten stehen am Anfang von `frontend/src/styles/_tokens.scss`.
 
-**Reißverschlüsse:** Auf der Startseite lassen sich drei Reißverschlüsse aufziehen oder anklicken. Ihre Texte stehen in `frontend/src/lib/home.ts` (`MADE_TO_MEASURE`, `CARE_TIPS`, `FITTING_TIPS`).
+**Reißverschlüsse:** Auf der Startseite und bei „Änderungen“ lassen sich Reißverschlüsse aufziehen oder anklicken. Ihre Texte stehen in `frontend/src/lib/home.ts` (`MADE_TO_MEASURE`, `CARE_TIPS`, `FITTING_TIPS`, `ALTERATION_STEPS`).
 
 ## Preise
 
@@ -233,10 +234,10 @@ frontend/
     lib/server/           API-Aufrufe und Sitzung, nie im Browser
     lib/site.ts           Name, Navigation, Kontakt, Öffnungszeiten
     lib/home.ts           Texte der Startseite
+    lib/alterations.ts   Arbeiten und Preise der Seite „Änderungen“
     lib/about.ts          Texte und Fotos der Seite „Über uns“
     lib/photos.json       Fotos mit Bildbeschreibung und Quelle
     lib/catalog.ts        Fotos zu Kategorien und Stoffen
-    lib/countries.ts      Lieferländer, passend zu DeliveryCountries.cs
     styles/_tokens.scss   Farben, Abstände, Schriftgrößen, Radien
     styles/global.scss    Grundregeln und Schaltflächen
 database/
@@ -269,7 +270,8 @@ database/
 - `frontend/src/lib/site.ts`: E-Mail-Adresse und Anfahrt eintragen. Offene Angaben stehen in eckigen Klammern.
 - `backend/src/Shop.Api/appsettings.json`: eigene Urlaubstage bei `ClosedDates` ergänzen, eingetragen sind bisher nur Feiertage.
 - `frontend/src/lib/about.ts`: Texte und Fotos der Seite „Über uns“ eintragen.
-- `frontend/src/lib/home.ts`: Preise, Vorstellung und Antworten eintragen.
+- `frontend/src/lib/alterations.ts`: Arbeiten und Preise prüfen.
+- `frontend/src/lib/home.ts`: Vorstellung und Antworten eintragen.
 - Beispielfotos durch eigene ersetzen, damit Kunden echte Stücke sehen. Google Maps in den Datenschutztext aufnehmen.
 - `frontend/src/routes/[legal]`: Texte für Impressum, Datenschutz und AGB ergänzen. Der Datenschutztext muss auch die gespeicherten Maße nennen. Danach `noindex` entfernen.
 - `database/seed/02_demo_catalog.sql`: Beispielprodukte, Stoffdaten und Preise durch echte ersetzen.

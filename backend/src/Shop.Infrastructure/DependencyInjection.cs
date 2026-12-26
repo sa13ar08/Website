@@ -35,7 +35,6 @@ public static class DependencyInjection
 
         services.AddDbContext<ShopDbContext>(options => options.UseSqlServer(connectionString));
         services.AddScoped<IProfileRepository, ProfileRepository>();
-        services.AddScoped<IAddressRepository, AddressRepository>();
         services.AddScoped<ICatalogRepository, CatalogRepository>();
         services.AddScoped<IConfiguratorRepository, ConfiguratorRepository>();
         services.AddScoped<IConfigurationRepository, ConfigurationRepository>();

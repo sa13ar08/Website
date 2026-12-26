@@ -26,7 +26,6 @@ builder.Services
     .AddCheck<DatabaseHealthCheck>("database");
 
 builder.Services.AddScoped<IProfileService, ProfileService>();
-builder.Services.AddScoped<IAddressService, AddressService>();
 builder.Services.AddScoped<ICatalogService, CatalogService>();
 builder.Services.AddScoped<IConfiguratorService, ConfiguratorService>();
 builder.Services.AddScoped<IConfigurationService, ConfigurationService>();

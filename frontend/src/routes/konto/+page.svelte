@@ -1,5 +1,4 @@
 <script lang="ts">
-	import AddressBlock from '#lib/components/AddressBlock.svelte';
 	import { SITE_NAME } from '#lib/site.ts';
 	import type { PageProps } from './$types';
 
@@ -24,15 +23,10 @@
 		<a class="action" href="/konto/profil">Profil bearbeiten</a>
 	</section>
 
-	<section class="panel-white" aria-labelledby="address-title">
-		<h2 id="address-title">Standardadresse</h2>
-		{#if data.defaultAddress}
-			<AddressBlock address={data.defaultAddress} />
-			<a class="action" href="/konto/adressen">Adressen verwalten</a>
-		{:else}
-			<p>Hinterlegen Sie eine Adresse, falls wir Ihnen etwas schicken sollen.</p>
-			<a class="action" href="/konto/adressen/neu">Adresse hinzufügen</a>
-		{/if}
+	<section class="panel-white" aria-labelledby="appointment-title">
+		<h2 id="appointment-title">Termin</h2>
+		<p>Maße nehmen, Beratung, Anprobe oder Änderung: Suchen Sie sich eine freie Zeit aus.</p>
+		<a class="action" href="/termin">Termin vereinbaren</a>
 	</section>
 </div>
 

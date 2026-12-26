@@ -17,9 +17,9 @@
 				{#each MAIN_LINKS as link (link.href)}
 					<li><a class="link" href={link.href}>{link.label}</a></li>
 				{/each}
+				<li><a class="link" href="/#kleidung">Kleidung</a></li>
 				<li><a class="link" href="/#stoffe">Stoffe</a></li>
 				<li><a class="link" href="/#ablauf">Ablauf</a></li>
-				<li><a class="link" href="/#aenderungen">Änderungen</a></li>
 				<li><a class="link" href="/konto">Konto</a></li>
 			</ul>
 		</nav>

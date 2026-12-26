@@ -13,7 +13,7 @@
 	let { data, children }: LayoutProps = $props();
 
 	/** Seiten, die mit einer großen dunklen Fläche beginnen. */
-	const onGreen = $derived(!page.error && ['/', '/ueber-uns'].includes(page.route.id ?? ''));
+	const onGreen = $derived(!page.error && ['/', '/aenderungen', '/ueber-uns'].includes(page.route.id ?? ''));
 
 	// Weicher Übergang zwischen zwei Seiten. Browser, die das nicht können, wechseln sofort.
 	onNavigate((navigation) => {

@@ -5,7 +5,7 @@ export const SITE_CLAIM = 'Hosen, Mäntel und Westen nach Maß';
 export const START = { label: 'Maßanfertigung starten', href: '/#kleidung' };
 
 export const MAIN_LINKS = [
-	{ label: 'Kleidung', href: '/#kleidung' },
+	{ label: 'Änderungen', href: '/aenderungen' },
 	{ label: 'Termin', href: '/termin' },
 	{ label: 'Über uns', href: '/ueber-uns' },
 	{ label: 'Standort', href: '/standort' }
