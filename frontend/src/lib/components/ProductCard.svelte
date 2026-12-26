@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { ProductListItem } from '#lib/api-types.ts';
 	import { garmentFor, productPath } from '#lib/catalog.ts';
-	import GarmentDrawing from '#lib/components/GarmentDrawing.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import Photo from '#lib/components/Photo.svelte';
 	import { formatPrice } from '#lib/format.ts';
 
 	let { product }: { product: ProductListItem } = $props();
@@ -11,82 +11,110 @@
 </script>
 
 <a href={productPath(product.slug)}>
-	<div class="panel">
-		{#if garment}<GarmentDrawing kind={garment.kind} />{/if}
+	<!-- Derselbe Übergangsname steht auf der Produktseite: Das Foto wandert dorthin mit. -->
+	<div class="photo" style:view-transition-name="product-{product.slug}">
+		{#if garment}
+			<Photo name={garment.photo} sizes="(min-width: 60rem) 40vw, 100vw" decorative />
+		{/if}
 	</div>
 	<div class="text">
-		<div class="title">
-			<h3>{product.name}</h3>
-			<span class="price tabular">ab {formatPrice(product.fromPrice)}</span>
-		</div>
+		<h3>{product.name}</h3>
 		<p>{product.shortDescription}</p>
-		<span class="more">Stoff wählen <Icon name="right" /></span>
+		<div class="row">
+			<span class="price tabular">ab {formatPrice(product.fromPrice)}</span>
+			<span class="more">Stoff wählen <Icon name="right" /></span>
+		</div>
 	</div>
 </a>
 
 <style lang="scss">
+	@use '../../styles/breakpoints' as *;
+
 	a {
-		container-type: inline-size;
-		display: flex;
-		flex-direction: column;
+		position: relative;
+		display: grid;
 		height: 100%;
+		min-height: 28rem;
 		overflow: hidden;
-		border-radius: var(--radius-m);
-		background: var(--surface);
+		background: var(--on-light);
+		color: var(--on-green);
 		text-decoration: none;
-		transition:
-			box-shadow var(--motion),
-			transform var(--motion);
 
-		&:hover,
 		&:focus-visible {
-			box-shadow: var(--shadow-raised);
-			transform: translateY(calc(-1 * var(--space-1)));
-		}
-
-		&:active {
-			box-shadow: none;
-			transform: none;
+			outline: 3px solid var(--ink);
 		}
 	}
 
-	.panel {
-		aspect-ratio: 4 / 5;
-		background: var(--paper-shade);
-	}
-
+	.photo,
 	.text {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		padding: var(--space-4);
+		grid-area: 1 / 1;
 	}
 
-	// Der Preis steht bei allen Karten gleich: neben dem Namen, bei schmalen Karten darunter.
-	.title {
-		@container (min-width: 18.5rem) {
-			display: flex;
-			align-items: baseline;
-			justify-content: space-between;
-			gap: var(--space-4);
+	.photo {
+		min-height: 0;
+		contain: size;
+
+		:global(img) {
+			transition: transform var(--motion-slow);
 		}
 	}
 
-	.price {
+	// Der dunkle Verlauf hält die Schrift auf jedem Foto lesbar.
+	.text {
+		position: relative;
+		align-self: end;
+		padding: 6rem var(--space-5) var(--space-5);
+		background: linear-gradient(transparent, rgb(0 0 0 / 0.45) 22%, rgb(0 0 0 / 0.82) 45%);
+	}
+
+	// Der Name wird beim Überfahren breiter, als würde er neu angepasst.
+	h3 {
+		font-family: var(--font-display);
+		font-size: var(--heading-s);
+		font-stretch: 80%;
 		font-weight: 500;
+		line-height: 1.1;
+		white-space: nowrap;
+		transition: font-stretch var(--motion-slow);
 	}
 
 	p {
-		margin-block: var(--space-1) var(--space-4);
-		color: var(--ink-soft);
+		margin-top: var(--space-2);
+		color: var(--on-green-soft);
 	}
 
-	// Steht bei allen Karten auf gleicher Höhe, auch wenn ein Text länger ist.
-	.more {
+	.row {
 		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: var(--space-1) var(--space-4);
+		margin-top: var(--space-3);
+		font-weight: 600;
+	}
+
+	.price {
+		color: var(--tape-on-green);
+	}
+
+	.more {
+		display: inline-flex;
 		align-items: center;
 		gap: var(--space-2);
-		margin-top: auto;
-		font-weight: 600;
+	}
+
+	a:is(:hover, :focus-visible) {
+		h3 {
+			font-stretch: 105%;
+		}
+
+		.photo :global(img) {
+			transform: scale(1.04);
+		}
+	}
+
+	@media (min-width: $desktop) {
+		a {
+			min-height: 36rem;
+		}
 	}
 </style>

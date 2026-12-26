@@ -1,14 +1,17 @@
 <script lang="ts">
 	import Icon from '#lib/components/Icon.svelte';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import { MAIN_LINKS, SITE_NAME, START } from '#lib/site.ts';
+	import type { Theme } from '#lib/theme.ts';
 
 	interface Props {
+		theme: Theme;
 		signedIn: boolean;
 		/** Helle Schrift für Seiten, die mit einer grünen Fläche beginnen. */
 		onGreen?: boolean;
 	}
 
-	let { signedIn, onGreen = false }: Props = $props();
+	let { theme, signedIn, onGreen = false }: Props = $props();
 
 	let open = $state(false);
 	let toggle: HTMLButtonElement;
@@ -34,17 +37,20 @@
 			<span>Änderungsschneiderei</span>
 		</a>
 
-		<button
-			class="toggle"
-			type="button"
-			aria-expanded={open}
-			aria-controls="menu"
-			bind:this={toggle}
-			onclick={() => (open = !open)}
-		>
-			<Icon name={open ? 'close' : 'menu'} />
-			Menü
-		</button>
+		<div class="controls">
+			<ThemeToggle {theme} />
+			<button
+				class="toggle"
+				type="button"
+				aria-expanded={open}
+				aria-controls="menu"
+				bind:this={toggle}
+				onclick={() => (open = !open)}
+			>
+				<Icon name={open ? 'close' : 'menu'} />
+				<span>Menü</span>
+			</button>
+		</div>
 
 		<div id="menu" class={{ open }}>
 			<nav aria-label="Hauptmenü">
@@ -68,8 +74,8 @@
 	@use '../../styles/breakpoints' as *;
 
 	.on-green {
-		background: var(--green);
-		color: var(--paper);
+		background: var(--section);
+		color: var(--on-green);
 	}
 
 	.wrap {
@@ -77,22 +83,32 @@
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--space-4) var(--space-6);
+		gap: var(--space-4) var(--space-5);
 		padding-block: var(--space-5);
 	}
 
 	.brand {
 		display: flex;
 		flex-direction: column;
-		font-size: var(--text-xs);
-		line-height: 1.3;
+		font-family: var(--font-display);
+		font-size: 0.9375rem;
+		font-stretch: 84%;
+		font-weight: 500;
+		line-height: 1.25;
 		text-decoration: none;
 	}
 
+	// Beide Zeilen sind gleich breit, wie die Zeilen der Überschrift auf der Startseite.
 	.name {
-		font-size: var(--text-xl);
-		font-weight: 500;
-		line-height: 1.1;
+		font-size: 1.3235rem;
+		font-stretch: 150%;
+		font-weight: 600;
+		line-height: 1;
+	}
+
+	.controls {
+		display: flex;
+		gap: var(--space-2);
 	}
 
 	.toggle {
@@ -105,6 +121,14 @@
 		border-radius: var(--radius-s);
 		background: transparent;
 		cursor: pointer;
+	}
+
+	// Sehr schmale Geräte: Das Symbol reicht, vorgelesen wird der Text trotzdem.
+	@media (max-width: 22rem) {
+		.toggle span {
+			position: absolute;
+			clip-path: inset(50%);
+		}
 	}
 
 	#menu {
@@ -147,20 +171,31 @@
 			display: none;
 		}
 
+		.controls {
+			order: 1;
+		}
+
+		.wrap {
+			column-gap: clamp(var(--space-4), 1.8vw, var(--space-5));
+			// Auf Tablets etwas kleiner, damit alles in eine Zeile passt.
+			font-size: clamp(var(--text-xs), 1.7vw, var(--text-m));
+			white-space: nowrap;
+		}
+
 		#menu,
 		#menu.open {
 			display: flex;
 			flex: 1;
 			align-items: center;
 			justify-content: space-between;
-			gap: var(--space-6);
+			gap: var(--space-4);
 			padding: 0;
 			border: 0;
 		}
 
 		ul {
 			display: flex;
-			gap: var(--space-5);
+			gap: var(--space-4) clamp(var(--space-3), 1.6vw, var(--space-5));
 
 			.link {
 				font-size: inherit;
@@ -168,6 +203,7 @@
 		}
 
 		.actions {
+			gap: var(--space-4);
 			margin: 0;
 		}
 	}

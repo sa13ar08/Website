@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { fabricFor, garmentFor, productPath } from '#lib/catalog.ts';
+	import { garmentFor, productPath } from '#lib/catalog.ts';
 	import FabricFacts from '#lib/components/FabricFacts.svelte';
-	import FabricSwatch from '#lib/components/FabricSwatch.svelte';
-	import GarmentDrawing from '#lib/components/GarmentDrawing.svelte';
+	import FabricSample from '#lib/components/FabricSample.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import Photo from '#lib/components/Photo.svelte';
 	import { formatMaterials, formatPrice } from '#lib/format.ts';
 	import { SITE_NAME } from '#lib/site.ts';
 	import type { PageProps } from './$types';
@@ -30,11 +30,14 @@
 	<a class="link" href="/#kleidung"><Icon name="left" /> Alle Kleidungsstücke</a>
 
 	<div class="columns">
-		<div class="panel">
-			{#if garment}
-				<GarmentDrawing kind={garment.kind} fabric={selected && fabricFor(selected.code)} />
-			{/if}
-		</div>
+		{#if garment}
+			<figure>
+				<div class="photo" style:view-transition-name="product-{data.product.slug}">
+					<Photo name={garment.photo} sizes="(min-width: 60rem) 50vw, 100vw" eager />
+				</div>
+				<figcaption>Beispielfoto. Ihr Stück entsteht im gewählten Stoff.</figcaption>
+			</figure>
+		{/if}
 
 		<div class="details">
 			<h1>{data.product.name}</h1>
@@ -57,7 +60,7 @@
 									data-sveltekit-reset="false"
 									data-sveltekit-replacestate
 								>
-									<span class="swatch"><FabricSwatch code={fabric.code} scale={1} /></span>
+									<span class="swatch"><FabricSample code={fabric.code} sizes="10rem" /></span>
 									{fabric.name}
 								</a>
 							</li>
@@ -106,10 +109,32 @@
 		}
 	}
 
-	.panel {
+	figure {
+		margin: 0;
+	}
+
+	.photo {
 		aspect-ratio: 4 / 5;
-		border-radius: var(--radius-m);
 		background: var(--paper-shade);
+	}
+
+	figcaption {
+		margin-top: var(--space-2);
+		color: var(--ink-soft);
+		font-size: var(--text-s);
+	}
+
+	// Großer Bildschirm: Das Foto bleibt beim Scrollen im Blick.
+	@media (min-width: $desktop) {
+		figure {
+			position: sticky;
+			top: var(--space-5);
+		}
+
+		.photo {
+			aspect-ratio: auto;
+			height: min(80vh, 48rem);
+		}
 	}
 
 	.details {
@@ -132,6 +157,7 @@
 	}
 
 	h2 {
+		font-family: var(--font-text);
 		margin-bottom: var(--space-3);
 		font-size: var(--text-m);
 		font-weight: 600;
@@ -170,7 +196,7 @@
 
 	.swatch {
 		display: block;
-		aspect-ratio: 4 / 3;
+		aspect-ratio: 1;
 		margin-bottom: var(--space-2);
 		outline: 2px solid transparent;
 		outline-offset: 2px;

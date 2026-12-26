@@ -42,8 +42,8 @@
 	}
 
 	.garments {
-		fill: var(--green);
-		stroke: var(--paper);
+		fill: var(--section);
+		stroke: var(--on-green);
 		stroke-linecap: round;
 		stroke-linejoin: round;
 		stroke-width: 2;

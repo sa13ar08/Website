@@ -1,39 +1,56 @@
 <script lang="ts">
-	import Icon from '#lib/components/Icon.svelte';
-	import { START } from '#lib/site.ts';
-
-	let { signedIn }: { signedIn: boolean } = $props();
+	import ProcessScene from '#lib/components/ProcessScene.svelte';
 
 	const steps = [
-		{ title: 'Gestalten', text: 'Kleidungsstück, Stoff, Schnitt und Details auswählen. Der Preis steht immer dabei.' },
-		{ title: 'Messen', text: 'Maße Schritt für Schritt eingeben oder ein gespeichertes Profil verwenden.' },
-		{ title: 'Anfertigen lassen', text: 'Alles noch einmal prüfen und bestellen. Den Stand sehen Sie in Ihrem Konto.' }
-	];
+		{
+			title: 'Gestalten',
+			text: 'Sie wählen Kleidungsstück, Stoff, Schnitt und Details. Der Preis steht immer dabei.',
+			scene: 'design'
+		},
+		{
+			title: 'Messen',
+			text: 'Wir nehmen Ihre Maße bei einem Termin im Geschäft. Sie gelten für Hose, Mantel und Weste.',
+			scene: 'measure'
+		},
+		{
+			title: 'Schneidern',
+			text: 'Erst jetzt wird Ihr Stoff zugeschnitten und genäht. Bei der Anprobe prüfen wir den Sitz.',
+			scene: 'sew'
+		}
+	] as const;
+
+	/** Welche Schritte die Mitte des Fensters schon erreicht haben. Der letzte davon ist aktiv. */
+	const reached = $state(steps.map(() => false));
+	const active = $derived(Math.max(0, reached.lastIndexOf(true)));
+
+	const watch = (index: number) => (element: HTMLElement) => {
+		const observer = new IntersectionObserver(
+			([entry]) => (reached[index] = entry!.isIntersecting),
+			// Alles oberhalb der Fenstermitte zählt, auch was schnell überscrollt wurde.
+			{ rootMargin: '100000px 0px -50% 0px' }
+		);
+		observer.observe(element);
+		return () => observer.disconnect();
+	};
 </script>
 
 <div class="columns">
-	<div>
-		<h2 id="process-title">Einmal messen, immer passend bestellen</h2>
-		<p class="lead">
-			Zu jedem Maß zeigen wir ein Bild und erklären, wo das Band anliegt. Ihr Maßprofil bleibt
-			gespeichert und gilt für Hose, Mantel und Weste.
-		</p>
-		<div class="actions">
-			<a class="button" href={START.href}>{START.label}</a>
-			{#if !signedIn}
-				<a class="link" href="/registrieren">Konto anlegen <Icon name="right" /></a>
-			{/if}
-		</div>
+	<!-- Großer Bildschirm: Die Szene bleibt stehen und wechselt mit dem Schritt. -->
+	<div class="stage">
+		{#each steps as step, index (step.title)}
+			<div class={{ shown: index === active }}>
+				<ProcessScene scene={step.scene} active={index === active} />
+			</div>
+		{/each}
 	</div>
 
 	<ol>
 		{#each steps as step, index (step.title)}
-			<li>
+			<li class={{ active: index === active }} {@attach watch(index)}>
+				<div class="inline"><ProcessScene scene={step.scene} active={index <= active} /></div>
 				<span class="number tabular" aria-hidden="true">{index + 1}</span>
-				<div>
-					<h3>{step.title}</h3>
-					<p>{step.text}</p>
-				</div>
+				<h3>{step.title}</h3>
+				<p>{step.text}</p>
 			</li>
 		{/each}
 	</ol>
@@ -42,51 +59,96 @@
 <style lang="scss">
 	@use '../../styles/breakpoints' as *;
 
-	.columns {
+	.stage {
+		display: none;
+	}
+
+	ol {
 		display: grid;
-		gap: var(--space-7) var(--space-8);
-
-		@media (min-width: $desktop) {
-			grid-template-columns: 1fr 1fr;
-		}
+		gap: var(--space-7);
 	}
 
-	p {
-		color: var(--ink-soft);
-	}
-
-	.lead {
-		max-width: var(--column-text);
-		margin-top: var(--space-5);
-		font-size: var(--text-l);
-	}
-
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-4) var(--space-6);
-		margin-top: var(--space-6);
-	}
-
-	li {
-		display: flex;
-		gap: var(--space-5);
-		padding-block: var(--space-5);
-
-		&:first-child {
-			padding-top: 0;
-		}
-
-		& + li {
-			border-top: 1px solid var(--line);
-		}
+	.inline {
+		aspect-ratio: 1;
+		margin-bottom: var(--space-6);
 	}
 
 	.number {
-		flex: 0 0 var(--space-6);
+		display: block;
+		color: var(--tape-on-green);
+		font-family: var(--font-display);
 		font-size: var(--heading-m);
-		font-weight: 300;
+		font-stretch: 150%;
 		line-height: 1;
+	}
+
+	h3 {
+		margin-top: var(--space-3);
+		font-family: var(--font-display);
+		font-size: var(--heading-m);
+		font-stretch: 100%;
+		font-weight: 450;
+		line-height: var(--leading-heading);
+	}
+
+	p {
+		max-width: var(--column-text);
+		margin-top: var(--space-3);
+		color: var(--on-green-soft);
+		font-size: var(--text-l);
+	}
+
+	@media (min-width: $desktop) {
+		.columns {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: var(--space-8);
+		}
+
+		.stage {
+			position: sticky;
+			top: 10vh;
+			display: grid;
+			height: 80vh;
+
+			> div {
+				grid-area: 1 / 1;
+				min-height: 0;
+				opacity: 0;
+				transform: translateY(3rem) scale(0.94);
+				transition:
+					opacity var(--motion-slow),
+					transform var(--motion-slow);
+
+				&.shown {
+					opacity: 1;
+					transform: none;
+				}
+			}
+		}
+
+		.inline {
+			display: none;
+		}
+
+		ol {
+			gap: 0;
+		}
+
+		li {
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			min-height: 80vh;
+		}
+
+		h3 {
+			font-stretch: 65%;
+			transition: font-stretch var(--motion-slow);
+		}
+
+		.active h3 {
+			font-stretch: 125%;
+		}
 	}
 </style>

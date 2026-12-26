@@ -31,7 +31,7 @@
 	}
 
 	line {
-		stroke: var(--ink);
+		stroke: var(--on-light);
 		stroke-width: 1.5;
 	}
 </style>

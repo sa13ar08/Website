@@ -1,0 +1,103 @@
+{
+	"cutting": {
+		"alt": "Hände schneiden dunklen Stoff mit der Schere, daneben liegt ein gelbes Maßband",
+		"id": "photo-1718184021018-d2158af6b321",
+		"source": "https://unsplash.com/photos/oshVSMH6JZQ",
+		"width": 2400,
+		"height": 1600
+	},
+	"trousers": {
+		"alt": "Dunkelgrüne Hose zu braunen Lederstiefeln",
+		"id": "photo-1787435906030-f52e34c2b440",
+		"source": "https://unsplash.com/photos/2IPmc_SiPsM",
+		"width": 1600,
+		"height": 2000,
+		"focus": { "x": 0.48, "y": 0.71, "zoom": 1.9 }
+	},
+	"coat": {
+		"alt": "Kamelfarbener, einreihiger Mantel mit großen Knöpfen",
+		"id": "photo-1619603364904-c0498317e145",
+		"source": "https://unsplash.com/photos/iIjResyhhW0",
+		"width": 1600,
+		"height": 2000,
+		"focus": { "x": 0.46, "y": 0.63, "zoom": 1.2 }
+	},
+	"waistcoat": {
+		"alt": "Dunkelblaue, zweireihige Weste mit Karomuster",
+		"id": "photo-1593032288331-711b99d4fa74",
+		"source": "https://unsplash.com/photos/Rf_wydmmbl8",
+		"width": 1600,
+		"height": 2000,
+		"focus": { "x": 0.52, "y": 0.5, "zoom": 1 }
+	},
+	"flannel": {
+		"alt": "Grau melierter Wollstoff, zu einer Schnecke gedreht",
+		"id": "photo-1571669829615-616b9e255d4b",
+		"source": "https://unsplash.com/photos/CzImTP6bQJs",
+		"width": 1600,
+		"height": 1600,
+		"focus": { "x": 0.45, "y": 0.5, "zoom": 1 }
+	},
+	"herringbone": {
+		"alt": "Anthrazitfarbener Stoff mit Fischgratmuster",
+		"id": "photo-1768854887828-dcad69050df1",
+		"source": "https://unsplash.com/photos/sEutjfyS3bc",
+		"width": 1600,
+		"height": 1600,
+		"focus": { "x": 0.86, "y": 0.42, "zoom": 3.8 }
+	},
+	"loden": {
+		"alt": "Dunkelgrüner Wollstoff mit eingearbeiteter Tasche",
+		"id": "photo-1710340459375-a3f613b4ce78",
+		"source": "https://unsplash.com/photos/YyB42bLJngc",
+		"width": 1600,
+		"height": 1600,
+		"focus": { "x": 0.42, "y": 0.52, "zoom": 4.5 }
+	},
+	"tweed": {
+		"alt": "Rotbrauner, grob gewebter Wollstoff in Falten",
+		"id": "photo-1705493254146-710211d851fa",
+		"source": "https://unsplash.com/photos/K3BcdJfO0iw",
+		"width": 1600,
+		"height": 1600,
+		"focus": { "x": 0.33, "y": 0.27, "zoom": 2 }
+	},
+	"swatchbook": {
+		"alt": "Musterbuch mit gezackt geschnittenen Stoffproben",
+		"id": "photo-1633655442427-91c6b69561b1",
+		"source": "https://unsplash.com/photos/SLipZqBFLHU",
+		"width": 1600,
+		"height": 2000,
+		"focus": { "x": 0.3, "y": 0.5, "zoom": 1 }
+	},
+	"tape": {
+		"alt": "Gelbes Maßband auf hellem Stoff",
+		"id": "photo-1796323564700-755cbc6f1c5e",
+		"source": "https://unsplash.com/photos/_E06YtwC1Jc",
+		"width": 1600,
+		"height": 2000,
+		"focus": { "x": 0.52, "y": 0.52, "zoom": 1.2 }
+	},
+	"sewing": {
+		"alt": "Nähfuß einer Nähmaschine auf dunklem Stoff",
+		"id": "photo-1497997092403-f091fcf5b6c4",
+		"source": "https://unsplash.com/photos/jNKv4QohAk0",
+		"width": 1600,
+		"height": 2000,
+		"focus": { "x": 0.32, "y": 0.5, "zoom": 1 }
+	},
+	"mannequin": {
+		"alt": "Braunes Sakko mit blauer Weste auf einer Schneiderpuppe, auf der Schulter liegt ein Stoffmuster",
+		"id": "photo-1633655442168-c6ef0ed2f984",
+		"source": "https://unsplash.com/photos/tOubjwKS6f0",
+		"width": 2400,
+		"height": 1600
+	},
+	"rack": {
+		"alt": "Kleiderstange mit Sakkos in Braun, Grün und Grau",
+		"id": "photo-1633655442432-620aa55d7ac1",
+		"source": "https://unsplash.com/photos/iV08-pfH2NQ",
+		"width": 2400,
+		"height": 1600
+	}
+}

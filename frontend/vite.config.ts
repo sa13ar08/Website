@@ -17,6 +17,8 @@ export default defineConfig({
 					'style-src': ['self', 'unsafe-inline'],
 					'img-src': ['self', 'data:'],
 					'font-src': ['self', 'data:'],
+					// Nur für die Karte auf der Seite „Standort“.
+					'frame-src': ['https://www.google.com'],
 					'object-src': ['none'],
 					'base-uri': ['self'],
 					'form-action': ['self'],

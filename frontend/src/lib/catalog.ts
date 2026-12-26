@@ -1,5 +1,6 @@
-import type { FabricKind } from '#lib/components/FabricPattern.svelte';
-import type { GarmentKind } from '#lib/components/GarmentShape.svelte';
+import type photos from '#lib/photos.json';
+
+export type PhotoName = keyof typeof photos;
 
 /** Ein Stoff mit allen Kleidungsstücken, für die es ihn gibt. */
 export interface FabricOverview {
@@ -11,15 +12,15 @@ export interface FabricOverview {
 	uses: { slug: string; name: string; label: string; price: number; isAvailable: boolean }[];
 }
 
-/** Zeichnungen je Kategorie, bis es Produktfotos gibt. */
-const garments: Partial<Record<string, { kind: GarmentKind; label: string }>> = {
-	hosen: { kind: 'trousers', label: 'Hosen' },
-	maentel: { kind: 'coat', label: 'Mäntel' },
-	westen: { kind: 'waistcoat', label: 'Westen' }
+/** Beispielfoto und Mehrzahl je Kategorie. */
+const garments: Partial<Record<string, { photo: PhotoName; label: string }>> = {
+	hosen: { photo: 'trousers', label: 'Hosen' },
+	maentel: { photo: 'coat', label: 'Mäntel' },
+	westen: { photo: 'waistcoat', label: 'Westen' }
 };
 
-/** Gezeichnete Muster je Stoff, bis es Stofffotos gibt. */
-const fabrics: Partial<Record<string, FabricKind>> = {
+/** Beispielfoto je Stoff. */
+const fabrics: Partial<Record<string, PhotoName>> = {
 	'flanell-grau': 'flannel',
 	'fischgrat-anthrazit': 'herringbone',
 	'loden-dunkelgruen': 'loden',
@@ -27,6 +28,6 @@ const fabrics: Partial<Record<string, FabricKind>> = {
 };
 
 export const garmentFor = (categorySlug: string) => garments[categorySlug];
-export const fabricFor = (code: string) => fabrics[code];
+export const fabricPhoto = (code: string) => fabrics[code];
 export const productPath = (slug: string, fabricCode?: string) =>
 	`/kleidung/${slug}${fabricCode ? `?stoff=${fabricCode}` : ''}`;

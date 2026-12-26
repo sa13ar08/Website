@@ -1,14 +1,19 @@
 <script lang="ts">
+	import '@fontsource-variable/anybody/wdth.css';
 	import '@fontsource-variable/ysabeau-office/wght.css';
 	import '../styles/global.scss';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
+	import ScrollTape from '#lib/components/ScrollTape.svelte';
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
 	import SiteHeader from '#lib/components/SiteHeader.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
+
+	/** Seiten, die mit einer großen dunklen Fläche beginnen. */
+	const onGreen = $derived(!page.error && ['/', '/ueber-uns'].includes(page.route.id ?? ''));
 
 	// Weicher Übergang zwischen zwei Seiten. Browser, die das nicht können, wechseln sofort.
 	onNavigate((navigation) => {
@@ -26,8 +31,9 @@
 
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 
+<ScrollTape />
 <div class="page">
-	<SiteHeader signedIn={data.signedIn} onGreen={page.route.id === '/' && !page.error} />
+	<SiteHeader theme={data.theme} signedIn={data.signedIn} {onGreen} />
 	<main id="inhalt" tabindex="-1">
 		{@render children()}
 	</main>

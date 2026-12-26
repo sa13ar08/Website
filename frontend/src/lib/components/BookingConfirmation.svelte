@@ -29,7 +29,7 @@
 	<p>Anliegen: {topic}</p>
 	<p>
 		Bitte notieren Sie sich den Termin. Wenn Ihnen etwas dazwischenkommt, geben Sie uns kurz
-		Bescheid: {CONTACT.phone}
+		Bescheid: <a href={CONTACT.phoneLink}>{CONTACT.phone}</a>
 	</p>
 	<a class="button" href="/">Zur Startseite</a>
 </div>
@@ -45,7 +45,7 @@
 	svg {
 		width: var(--space-8);
 		fill: none;
-		stroke: var(--green);
+		stroke: var(--accent);
 		stroke-linecap: round;
 		stroke-linejoin: round;
 		stroke-width: 2;

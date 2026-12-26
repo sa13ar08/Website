@@ -70,7 +70,7 @@
 		background: var(--surface);
 
 		&:focus-visible {
-			outline: 2px solid var(--green);
+			outline: 2px solid var(--accent);
 			outline-offset: 1px;
 		}
 

@@ -2,7 +2,7 @@
 
 Online-Shop für maßgeschneiderte Kleidung. Kunden gestalten Hose, Mantel und Weste Schritt für Schritt, geben ihre Maße ein und sehen dabei immer den aktuellen Preis.
 
-> Version 9 dieser Anleitung, Stand Phase 4a (Teil 1). Ordner, Projekt und Datenbank heißen intern `Masskonfektion`.
+> Version 13 dieser Anleitung, Stand Phase 4a (Teil 1) mit neuer Gestaltung. Ordner, Projekt und Datenbank heißen intern `Masskonfektion`.
 
 ## Stand
 
@@ -15,6 +15,7 @@ Online-Shop für maßgeschneiderte Kleidung. Kunden gestalten Hose, Mantel und W
 | 3a | Frontend-Basis: Designsystem, Startseite, Anmelden, Registrieren, Konto | fertig |
 | 3b | Shop-Seiten: Startseite, Stoffvorschau, Produktseiten, Konto mit Profil, Passwort und Adressen | fertig |
 | 3c | Terminvereinbarung mit Anliegen, Tag und Uhrzeit | fertig |
+| 3d | Neue Gestaltung mit Fotos und Bewegungen, ausgebaute Startseite, Standort mit Google Maps | fertig |
 | 4a, Teil 1 | Konfigurator im Backend: Optionen, Regeln, Maße, Preisberechnung | fertig |
 | 4a, Teil 2 | Entwürfe speichern und laden | als Nächstes |
 | 4b | Konfigurator-Oberfläche | geplant |
@@ -116,6 +117,12 @@ cd frontend
 npm.cmd ci
 ```
 
+Einmalig die Fotos in hoher Auflösung laden:
+
+```powershell
+npm.cmd run photos
+```
+
 Danach starten:
 
 ```powershell
@@ -128,6 +135,7 @@ Der Shop steht dann unter http://localhost:5173. Beenden mit Strg+C.
 
 | Befehl | Zweck |
 | --- | --- |
+| `npm.cmd run photos` | Fehlende Fotos nach `static/photos` laden |
 | `npm.cmd run check` | Typen und Barrierefreiheit prüfen |
 | `npm.cmd run build` | Version für den Server bauen |
 
@@ -135,11 +143,30 @@ Läuft die API unter einer anderen Adresse, die Datei `frontend/.env` mit `API_U
 
 Der Browser spricht nur mit dem SvelteKit-Server, dieser ruft die API auf. Die Tokens liegen in HttpOnly-Cookies und sind für JavaScript nicht lesbar.
 
+## Texte und Fotos ändern
+
+| Was | Datei |
+| --- | --- |
+| Preisliste für Änderungen, Vorstellung, häufige Fragen | `frontend/src/lib/home.ts` |
+| Texte und Fotos der Seite „Über uns“ | `frontend/src/lib/about.ts` |
+| Adresse, Telefon, Öffnungszeiten, Anfahrt, Suchtext für Google Maps | `frontend/src/lib/site.ts` |
+| Fotos mit Bildbeschreibung und Ausschnitt | `frontend/src/lib/photos.json` |
+
+**Eigene Fotos:** im Format WebP unter demselben Namen in `frontend/static/photos` speichern, einmal in voller und einmal in halber Größe, z. B. `coat.webp` und `coat-small.webp`. Dazu `alt`, `width` und `height` in `photos.json` anpassen.
+
+**Fotos für „Über uns“:** in `frontend/static/photos/ueber-uns` speichern und den Dateinamen in `about.ts` bei `file` eintragen, z. B. `file: 'werkstatt.webp'`. Solange dort `null` steht, zeigt die Seite einen Platzhalter.
+
+Die Beispielfotos stammen von Unsplash. Deren Lizenz erlaubt die kostenlose Nutzung, auch geschäftlich und ohne Namensnennung. Die Quelle steht je Foto in `photos.json`.
+
+**Tag und Nacht:** Die Seite startet immer in der Nachtansicht. Wer umschaltet, behält seine Wahl über das Cookie `theme`, bis der Browser geschlossen wird. Die Farben beider Ansichten stehen am Anfang von `frontend/src/styles/_tokens.scss`.
+
+**Reißverschlüsse:** Auf der Startseite lassen sich drei Reißverschlüsse aufziehen oder anklicken. Ihre Texte stehen in `frontend/src/lib/home.ts` (`MADE_TO_MEASURE`, `CARE_TIPS`, `FITTING_TIPS`).
+
 ## Termine
 
 Kunden buchen unter http://localhost:5173/termin.
 
-**Öffnungszeiten ändern:** in `backend/src/Shop.Api/appsettings.json` im Abschnitt `Appointments`, danach das Backend neu starten.
+**Öffnungszeiten ändern:** buchbare Zeiten in `backend/src/Shop.Api/appsettings.json` im Abschnitt `Appointments`, danach das Backend neu starten. Die angezeigten Zeiten stehen in `frontend/src/lib/site.ts`.
 
 | Einstellung | Bedeutung |
 | --- | --- |
@@ -193,7 +220,10 @@ frontend/
     lib/components/       wiederverwendbare Bausteine
     lib/server/           API-Aufrufe und Sitzung, nie im Browser
     lib/site.ts           Name, Navigation, Kontakt, Öffnungszeiten
-    lib/catalog.ts        Zeichnungen zu Kategorien und Stoffen
+    lib/home.ts           Texte der Startseite
+    lib/about.ts          Texte und Fotos der Seite „Über uns“
+    lib/photos.json       Fotos mit Bildbeschreibung und Quelle
+    lib/catalog.ts        Fotos zu Kategorien und Stoffen
     lib/countries.ts      Lieferländer, passend zu DeliveryCountries.cs
     styles/_tokens.scss   Farben, Abstände, Schriftgrößen, Radien
     styles/global.scss    Grundregeln und Schaltflächen
@@ -218,13 +248,17 @@ database/
 | „Dieses Produkt lässt sich zurzeit nicht online gestalten“ | Das Skript `03_demo_configurator.sql` ausführen. |
 | Fehler 429 bei der Anmeldung | Höchstens 10 Versuche je Minute. Kurz warten. |
 | Port 5080 ist belegt | Die API läuft noch in einem anderen Fenster. Sonst den Port in `backend/src/Shop.Api/Properties/launchSettings.json` ändern. |
+| Auf der Website fehlen die Fotos | Im Ordner `frontend` den Befehl `npm.cmd run photos` ausführen. |
 | „Unsere Kleidung lässt sich gerade nicht laden“ | Das Backend läuft nicht. Erst die API starten, dann die Seite neu laden. |
 | .NET 10 wird nicht gefunden | Mit `dotnet --list-sdks` prüfen, ob eine Version `10.0` installiert ist. |
 
 ## Vor dem Livegang
 
-- `frontend/src/lib/site.ts`: Kontakt und Öffnungszeiten eintragen. Offene Angaben stehen in eckigen Klammern.
-- `backend/src/Shop.Api/appsettings.json`: Öffnungszeiten und freie Tage für die Terminvergabe eintragen, derzeit Beispielwerte.
+- `frontend/src/lib/site.ts`: E-Mail-Adresse und Anfahrt eintragen. Offene Angaben stehen in eckigen Klammern.
+- `backend/src/Shop.Api/appsettings.json`: eigene Urlaubstage bei `ClosedDates` ergänzen, eingetragen sind bisher nur Feiertage.
+- `frontend/src/lib/about.ts`: Texte und Fotos der Seite „Über uns“ eintragen.
+- `frontend/src/lib/home.ts`: Preise, Vorstellung und Antworten eintragen.
+- Beispielfotos durch eigene ersetzen, damit Kunden echte Stücke sehen. Google Maps in den Datenschutztext aufnehmen.
 - `frontend/src/routes/[legal]`: Texte für Impressum, Datenschutz und AGB ergänzen und danach `noindex` entfernen.
 - `database/seed/02_demo_catalog.sql`: Beispielprodukte, Stoffdaten und Preise durch echte ersetzen.
 - `database/seed/03_demo_configurator.sql`: Optionen, Aufpreise und Grenzwerte der Maße fachlich prüfen und ersetzen.

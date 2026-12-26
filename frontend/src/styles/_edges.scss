@@ -1,0 +1,16 @@
+// Gezackte Kanten wie von der Zackenschere, mit der Stoffmuster geschnitten werden.
+$tooth: 0.75rem;
+
+// Oben und unten gezackt.
+@mixin pinked-block($size: $tooth) {
+	mask:
+		conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / #{$size} 51% round no-repeat,
+		conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / #{$size} 51% round no-repeat;
+}
+
+// Links und rechts gezackt.
+@mixin pinked-inline($size: $tooth) {
+	mask:
+		conic-gradient(from 45deg at left, #0000, #000 1deg 89deg, #0000 90deg) left / 51% #{$size} no-repeat round,
+		conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) right / 51% #{$size} no-repeat round;
+}

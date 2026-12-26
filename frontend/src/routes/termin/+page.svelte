@@ -45,7 +45,7 @@
 		</div>
 
 		{#if data.days.length === 0}
-			<p>Zurzeit ist kein Termin frei. Bitte rufen Sie uns an: {CONTACT.phone}</p>
+			<p>Zurzeit ist kein Termin frei. Bitte rufen Sie uns an: <a href={CONTACT.phoneLink}>{CONTACT.phone}</a></p>
 		{:else}
 			<ActionForm submitLabel="Termin vereinbaren" message={form?.message}>
 				<ChoiceField

@@ -1,19 +1,73 @@
+// Farben, die sich zwischen Tag und Nacht unterscheiden. Nacht ist voreingestellt.
+// section ist die Farbe der großen Flächen: Startbereich, Ablauf und Fußzeile.
 :root {
-	// Farben
-	--green: #2f5d4a;
-	--green-deep: #264c3c;
+	color-scheme: dark;
+
+	--paper: #0a0a0a;
+	--paper-shade: #1f1f1f;
+	--surface: #161616;
+	--line: #444444;
+	--ink: #f4f4f2;
+	--ink-soft: #bdbdb8;
+	--accent: #f2ce60;
+	--error: #ffa093;
+
+	--section: #000000;
+	--button: #e9c04a;
+	--button-hover: #f5d471;
+	--on-button: #141414;
+	--on-button-soft: #3a3210;
+
+	// Farbverläufe. Auf section müssen sie zum Rand hin auslaufen.
+	--page-gradient:
+		radial-gradient(70rem 90rem at 100% 28%, rgb(196 98 45 / 0.2), transparent 70%),
+		radial-gradient(60rem 80rem at 0% 55%, rgb(226 183 56 / 0.12), transparent 70%),
+		radial-gradient(70rem 80rem at 90% 82%, rgb(150 45 70 / 0.18), transparent 70%);
+	--section-glow:
+		radial-gradient(38% 42% at 76% 48%, rgb(214 116 48 / 0.34), transparent),
+		radial-gradient(34% 40% at 24% 55%, rgb(150 40 75 / 0.3), transparent);
+}
+
+:root[data-theme='day'] {
+	color-scheme: light;
+
 	--paper: #f3f5f2;
 	--paper-shade: #dce3de;
 	--surface: #ffffff;
 	--line: #b9c4bd;
 	--ink: #16211c;
 	--ink-soft: #46554d;
-	--on-green-soft: #e3ebe6;
+	--accent: #2f5d4a;
 	--error: #a3271b;
 
-	// Maßbandgelb: nur für Maße und Fortschritt. Auf Grün die hellere Variante.
+	--section: #2f5d4a;
+	--button: #2f5d4a;
+	--button-hover: #264c3c;
+	--on-button: #f3f5f2;
+	--on-button-soft: #e3ebe6;
+
+	--page-gradient:
+		radial-gradient(70rem 90rem at 100% 26%, rgb(240 196 120 / 0.38), transparent 70%),
+		radial-gradient(60rem 80rem at 0% 55%, rgb(120 190 165 / 0.32), transparent 70%),
+		radial-gradient(70rem 80rem at 90% 82%, rgb(235 160 125 / 0.3), transparent 70%);
+	--section-glow:
+		radial-gradient(38% 42% at 76% 48%, rgb(20 74 92 / 0.85), transparent),
+		radial-gradient(34% 40% at 24% 55%, rgb(66 88 34 / 0.6), transparent);
+}
+
+:root {
+	// Farben, die immer gleich bleiben. on-… ist die Schrift auf der jeweiligen Fläche.
+	--on-green: #f3f5f2;
+	--on-green-soft: #e3ebe6;
+	--on-light: #16211c;
+	--error-fill: #a3271b;
+
+	// Maßbandgelb: für Maße, Fortschritt und Metall. Auf dunklen Flächen die hellere Variante.
 	--tape: #e2b738;
 	--tape-on-green: #f2ce60;
+
+	// Futterstoff hinter den Reißverschlüssen.
+	--lining: linear-gradient(115deg, #7c2f3f, #a34a28 38%, #8b3a2c 62%, #5f2a4a);
 
 	// Abstände
 	--space-1: 0.25rem;
@@ -28,28 +82,34 @@
 	--space-page: clamp(1.25rem, 4.5vw, 4rem);
 	--anchor-offset: var(--space-4);
 
+	// Schriften
+	--font-text: 'Ysabeau Office Variable', 'Gill Sans', sans-serif;
+	--font-display: 'Anybody Variable', 'Gill Sans', sans-serif;
+
 	// Schriftgrößen
 	--text-xs: 1rem;
 	--text-s: 1.0625rem;
 	--text-m: 1.1875rem;
 	--text-l: 1.375rem;
 	--text-xl: 1.625rem;
-	--heading-m: clamp(2.125rem, 4vw, 3.25rem);
-	--heading-l: clamp(2.5rem, 4.6vw, 4rem);
-	--heading-xl: clamp(2.875rem, 5.6vw, 5rem);
+	--heading-s: clamp(1.75rem, 2.6vw, 2.25rem);
+	--heading-m: clamp(2rem, 4vw, 3.5rem);
+	--heading-l: clamp(2.25rem, 4.6vw, 4rem);
 
 	// Zeilenhöhen
-	--leading-tight: 1.05;
 	--leading-heading: 1.15;
 	--leading-text: 1.5;
 
 	// Formen und Bewegung
 	--radius-s: 2px;
 	--radius-m: 4px;
-	--shadow-raised: 0 14px 30px -14px rgb(22 33 28 / 0.4);
+	--shadow-raised: 0 12px 14px rgb(22 33 28 / 0.28);
 	--motion-duration: 200ms;
 	--motion: var(--motion-duration) ease-out;
-	--motion-slow: 600ms ease-out;
+	--motion-slow: 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+	--motion-fit: 1100ms cubic-bezier(0.2, 0.9, 0.2, 1);
+
+	--motion-drift: 16s ease-in-out infinite alternate;
 
 	// Maße
 	--page-width: 82rem;

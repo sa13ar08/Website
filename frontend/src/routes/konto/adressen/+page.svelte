@@ -75,7 +75,7 @@
 <style lang="scss">
 	.notice {
 		padding: var(--space-3) var(--space-4);
-		border: 1px solid var(--green);
+		border: 1px solid var(--accent);
 		border-radius: var(--radius-s);
 
 		&:empty {
@@ -101,7 +101,7 @@
 
 	.default {
 		margin-bottom: var(--space-2);
-		color: var(--green);
+		color: var(--accent);
 		font-weight: 600;
 	}
 
@@ -129,11 +129,12 @@
 
 	.delete {
 		margin-top: var(--space-2);
-		border-color: var(--error);
-		background: var(--error);
+		border-color: var(--error-fill);
+		background: var(--error-fill);
+		color: var(--on-green);
 
 		&:hover {
-			background: color-mix(in srgb, var(--error) 85%, black);
+			background: color-mix(in srgb, var(--error-fill) 85%, black);
 		}
 	}
 </style>

@@ -1,5 +1,11 @@
 <script module lang="ts">
 	export type GarmentKind = 'trousers' | 'coat' | 'waistcoat';
+
+	/** Umriss des Mantels, auch als Ausschnitt für Fotos. Der Ärmel wird an der Mitte gespiegelt. */
+	export const COAT_SLEEVE =
+		'M170 116C142 128 128 152 122 190C110 280 98 380 92 470C108 478 128 480 144 476C154 400 168 320 180 250C172 205 168 160 170 116Z';
+	export const COAT_BODY =
+		'M256 78L170 116C168 160 172 205 180 250C188 290 192 320 190 350C182 460 164 600 152 700C200 712 250 714 300 714C350 714 400 712 448 700C436 600 418 460 410 350C408 320 412 290 420 250C428 205 432 160 430 116L344 78Z';
 </script>
 
 <script lang="ts">
@@ -38,10 +44,8 @@
 	/>
 	<circle cx="200" cy="53" r="4.5" fill={button} />
 {:else if kind === 'coat'}
-	{@render pair('M170 116C142 128 128 152 122 190C110 280 98 380 92 470C108 478 128 480 144 476C154 400 168 320 180 250C172 205 168 160 170 116Z')}
-	<path
-		d="M256 78L170 116C168 160 172 205 180 250C188 290 192 320 190 350C182 460 164 600 152 700C200 712 250 714 300 714C350 714 400 712 448 700C436 600 418 460 410 350C408 320 412 290 420 250C428 205 432 160 430 116L344 78Z"
-	/>
+	{@render pair(COAT_SLEEVE)}
+	<path d={COAT_BODY} />
 	<path d="M288 332V713" fill="none" />
 	<path d="M262 70C280 62 320 62 338 70L306 330H294Z" fill={inside} />
 	<path d="M268 90C286 99 314 99 332 90" fill="none" />

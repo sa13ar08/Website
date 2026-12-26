@@ -13,9 +13,9 @@ html {
 
 body {
 	margin: 0;
-	background: var(--paper);
+	background: var(--page-gradient) var(--paper);
 	color: var(--ink);
-	font-family: 'Ysabeau Office Variable', 'Gill Sans', sans-serif;
+	font-family: var(--font-text);
 	font-size: var(--text-m);
 	line-height: var(--leading-text);
 }
@@ -33,8 +33,10 @@ p {
 
 h1,
 h2 {
-	font-weight: 300;
-	letter-spacing: -0.01em;
+	font-family: var(--font-display);
+	font-stretch: 88%;
+	font-weight: 450;
+	hyphens: auto;
 	line-height: var(--leading-heading);
 	text-wrap: balance;
 }
@@ -112,6 +114,54 @@ legend {
 	padding-top: var(--space-section);
 }
 
+// Fotos werden beim Scrollen von links nach rechts „zugeschnitten“.
+@supports (animation-timeline: view()) {
+	.cut-in {
+		animation: cut-in linear both;
+		animation-range: entry 10% cover 40%;
+		animation-timeline: view();
+	}
+}
+
+@keyframes cut-in {
+	from {
+		clip-path: inset(0 100% 0 0);
+	}
+
+	to {
+		clip-path: inset(0);
+	}
+}
+
+// Große dunkle Fläche, durch die langsam zwei Farbverläufe ziehen.
+.glow {
+	position: relative;
+	isolation: isolate;
+	overflow: clip;
+	background: var(--section);
+	color: var(--on-green);
+
+	&::before {
+		position: absolute;
+		z-index: -1;
+		// Seitlich breiter als die Fläche, damit beim Wandern keine Kante sichtbar wird.
+		inset: 0 -8%;
+		background: var(--section-glow);
+		content: '';
+		animation: glow var(--motion-drift);
+	}
+}
+
+@keyframes glow {
+	from {
+		transform: translateX(-5%);
+	}
+
+	to {
+		transform: translateX(5%);
+	}
+}
+
 .tabular {
 	font-variant-numeric: tabular-nums;
 }
@@ -124,25 +174,31 @@ legend {
 	gap: var(--space-2);
 	min-height: var(--touch);
 	padding: var(--space-3) var(--space-5);
-	border: 1px solid var(--green);
+	border: 1px solid var(--button);
 	border-radius: var(--radius-s);
-	background: var(--green);
-	color: var(--paper);
+	background: var(--button);
+	color: var(--on-button);
 	font-weight: 600;
 	line-height: 1.3;
 	text-align: center;
 	text-decoration: none;
 	cursor: pointer;
+	// Steppnaht wie auf einem eingenähten Etikett.
+	outline: 1.5px dashed color-mix(in srgb, currentColor 55%, transparent);
+	outline-offset: calc(-1 * var(--space-1) - 1.5px);
 	transition:
 		background-color var(--motion),
-		color var(--motion);
+		color var(--motion),
+		outline-offset var(--motion);
 
 	&:hover {
-		background: var(--green-deep);
+		background: var(--button-hover);
+		outline-offset: calc(-1 * var(--space-2));
 	}
 
 	&:focus-visible {
-		outline-color: var(--ink);
+		outline: 2px solid var(--ink);
+		outline-offset: 3px;
 	}
 
 	&:disabled {
@@ -152,16 +208,16 @@ legend {
 }
 
 .button-light {
-	border-color: var(--paper);
-	background: var(--paper);
-	color: var(--ink);
+	border-color: var(--on-green);
+	background: var(--on-green);
+	color: var(--on-light);
 
 	&:hover {
 		background: var(--on-green-soft);
 	}
 
 	&:focus-visible {
-		outline-color: var(--paper);
+		outline-color: var(--on-green);
 	}
 }
 
@@ -169,15 +225,15 @@ legend {
 .button-ghost {
 	border-color: currentColor;
 	background: transparent;
-	color: var(--paper);
+	color: var(--on-green);
 
 	&:hover {
-		background: var(--paper);
-		color: var(--ink);
+		background: var(--on-green);
+		color: var(--on-light);
 	}
 
 	&:focus-visible {
-		outline-color: var(--paper);
+		outline-color: var(--on-green);
 	}
 }
 
@@ -188,6 +244,7 @@ legend {
 	gap: var(--space-2);
 	min-height: var(--touch);
 	text-decoration-color: transparent;
+	text-decoration-style: dashed;
 	transition: text-decoration-color var(--motion);
 
 	&:hover {
@@ -243,12 +300,24 @@ legend {
 	animation-duration: var(--motion-duration);
 }
 
+// Das Produktfoto wandert von der Startseite auf die Produktseite.
+::view-transition-group(*) {
+	animation-duration: 450ms;
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+	height: 100%;
+	object-fit: cover;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
 	*::after {
 		animation-delay: 0s !important;
 		animation-duration: 0.01ms !important;
+		animation-timeline: auto !important;
 		transition-duration: 0.01ms !important;
 	}
 

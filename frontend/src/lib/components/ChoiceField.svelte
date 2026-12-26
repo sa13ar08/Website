@@ -106,12 +106,12 @@
 		}
 
 		&:has(:checked) {
-			border-color: var(--green);
-			background: var(--green);
-			color: var(--paper);
+			border-color: var(--button);
+			background: var(--button);
+			color: var(--on-button);
 
 			.hint {
-				color: var(--on-green-soft);
+				color: var(--on-button-soft);
 			}
 		}
 

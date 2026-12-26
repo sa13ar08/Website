@@ -17,6 +17,9 @@
 				{#each MAIN_LINKS as link (link.href)}
 					<li><a class="link" href={link.href}>{link.label}</a></li>
 				{/each}
+				<li><a class="link" href="/#stoffe">Stoffe</a></li>
+				<li><a class="link" href="/#ablauf">Ablauf</a></li>
+				<li><a class="link" href="/#aenderungen">Änderungen</a></li>
 				<li><a class="link" href="/konto">Konto</a></li>
 			</ul>
 		</nav>
@@ -26,7 +29,7 @@
 			<address>
 				{CONTACT.street}<br />
 				{CONTACT.city}<br />
-				{CONTACT.phone}<br />
+				<a href={CONTACT.phoneLink}>{CONTACT.phone}</a><br />
 				<span class="email">{CONTACT.email}</span>
 			</address>
 		</section>
@@ -58,7 +61,7 @@
 	@use '../../styles/breakpoints' as *;
 
 	footer {
-		background: var(--green);
+		background: var(--section);
 		color: var(--on-green-soft);
 	}
 
@@ -83,15 +86,16 @@
 	}
 
 	.name {
-		color: var(--paper);
+		color: var(--on-green);
 		font-size: var(--text-xl);
 		font-weight: 500;
 		line-height: 1.3;
 	}
 
 	h2 {
+		font-family: var(--font-text);
 		margin-bottom: var(--space-2);
-		color: var(--paper);
+		color: var(--on-green);
 		font-size: var(--text-m);
 		font-weight: 600;
 		letter-spacing: 0;

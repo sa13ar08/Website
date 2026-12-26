@@ -63,7 +63,7 @@
 
 	.message {
 		padding: var(--space-3) var(--space-4);
-		border: 1px solid var(--green);
+		border: 1px solid var(--accent);
 		border-radius: var(--radius-s);
 	}
 
