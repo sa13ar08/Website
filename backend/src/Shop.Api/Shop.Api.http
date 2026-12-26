@@ -44,3 +44,33 @@ Content-Type: application/json
 {
   "refreshToken": "{{login.response.body.$.refreshToken}}"
 }
+
+### 7. Profil ändern (200, vorher Anfrage 2 senden)
+PUT {{host}}/api/v1/me
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "firstName": "Test",
+  "lastName": "Kunde",
+  "phone": "+43 1 234567"
+}
+
+### 8. Adresse anlegen (201)
+POST {{host}}/api/v1/me/addresses
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "firstName": "Test",
+  "lastName": "Kunde",
+  "street": "Teststraße 1",
+  "postalCode": "1010",
+  "city": "Wien",
+  "countryCode": "AT",
+  "isDefault": true
+}
+
+### 9. Adressen auflisten (200)
+GET {{host}}/api/v1/me/addresses
+Authorization: Bearer {{login.response.body.$.accessToken}}

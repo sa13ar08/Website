@@ -2,7 +2,7 @@
 
 Online-Shop für maßgeschneiderte Kleidung. Kunden gestalten Hose, Mantel und Weste Schritt für Schritt, geben ihre Maße ein und sehen dabei immer den aktuellen Preis.
 
-> Version 2 dieser Anleitung, Stand Phase 2b, Teil 1. „Maßkonfektion“ ist ein Arbeitstitel.
+> Version 3 dieser Anleitung, Stand Phase 2b. „Maßkonfektion“ ist ein Arbeitstitel.
 
 ## Stand
 
@@ -10,9 +10,8 @@ Online-Shop für maßgeschneiderte Kleidung. Kunden gestalten Hose, Mantel und W
 | --- | --- | --- |
 | 1 | Planung und Architektur | fertig |
 | 2a | Backend-Basis: Projektstruktur, Datenbankanbindung, Fehlerbehandlung, Health-Checks | fertig |
-| 2b, Teil 1 | Registrierung, Anmeldung, Tokens, Rollen, erste Tabellen | fertig |
-| 2b, Teil 2 | Profil, Passwort und Adressen ändern | als Nächstes |
-| 2c | Katalog mit Produkten und Stoffen | geplant |
+| 2b | Anmeldung, Tokens, Rollen, Profil, Passwort, Adressen | fertig |
+| 2c | Katalog mit Produkten und Stoffen | als Nächstes |
 | 3 | Frontend | geplant |
 | 4 | Konfigurator | geplant |
 | 5 | Warenkorb, Checkout, Zahlung, E-Mails | geplant |
@@ -119,6 +118,9 @@ cd backend
 dotnet test Shop.slnx
 ```
 
+- **Shop.UnitTests** prüft einzelne Regeln und braucht keine Datenbank.
+- **Shop.IntegrationTests** startet die API und legt auf `localhost\SQLEXPRESS` die Datenbank `Masskonfektion_Tests` bei jedem Lauf neu an. Für einen anderen Server die Umgebungsvariable `SHOP_TEST_SERVER` setzen.
+
 ## Projektstruktur
 
 ```text
@@ -130,6 +132,7 @@ backend/
     Shop.Infrastructure/  EF Core und externe Dienste
   tests/
     Shop.UnitTests/
+    Shop.IntegrationTests/
 database/
   init/                   Datenbank und Logins
   schema/                 aus Migrationen erzeugtes T-SQL-Skript

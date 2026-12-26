@@ -22,6 +22,7 @@ builder.Services
     .AddCheck<DatabaseHealthCheck>("database");
 
 builder.Services.AddScoped<IProfileService, ProfileService>();
+builder.Services.AddScoped<IAddressService, AddressService>();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApiSecurity();
 

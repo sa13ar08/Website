@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Shop.Application.Common.Exceptions;
 
@@ -59,6 +60,10 @@ public sealed class GlobalExceptionHandler(
             DbUpdateConcurrencyException =>
                 (StatusCodes.Status409Conflict, "Konflikt", "concurrency_conflict",
                     "Der Datensatz wurde inzwischen geändert. Bitte neu laden."),
+            // 2601 und 2627: Zwei gleichzeitige Anfragen wollten denselben eindeutigen Wert speichern.
+            DbUpdateException { InnerException: SqlException { Number: 2601 or 2627 } } =>
+                (StatusCodes.Status409Conflict, "Konflikt", "duplicate_value",
+                    "Dieser Eintrag existiert bereits. Bitte neu laden."),
             // Keine technischen Details nach außen geben, sie stehen nur im Log.
             _ => (StatusCodes.Status500InternalServerError, "Interner Fehler", "internal_error",
                 "Es ist ein unerwarteter Fehler aufgetreten.")

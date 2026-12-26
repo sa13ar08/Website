@@ -288,3 +288,54 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226155040_AddAddresses'
+)
+BEGIN
+    CREATE TABLE [customer].[Addresses] (
+        [Id] bigint NOT NULL IDENTITY,
+        [UserId] bigint NOT NULL,
+        [FirstName] nvarchar(100) NOT NULL,
+        [LastName] nvarchar(100) NOT NULL,
+        [Company] nvarchar(150) NULL,
+        [Street] nvarchar(150) NOT NULL,
+        [AddressLine2] nvarchar(150) NULL,
+        [PostalCode] nvarchar(10) NOT NULL,
+        [City] nvarchar(100) NOT NULL,
+        [CountryCode] char(2) NOT NULL,
+        [IsDefault] bit NOT NULL,
+        CONSTRAINT [PK_Addresses] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_Addresses_Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [identity].[Users] ([Id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226155040_AddAddresses'
+)
+BEGIN
+    CREATE INDEX [IX_Addresses_UserId] ON [customer].[Addresses] ([UserId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226155040_AddAddresses'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [UX_Addresses_UserId_Default] ON [customer].[Addresses] ([UserId]) WHERE [IsDefault] = 1');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261226155040_AddAddresses'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261226155040_AddAddresses', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

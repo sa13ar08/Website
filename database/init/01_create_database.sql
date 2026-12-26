@@ -3,6 +3,10 @@ IF DB_ID(N'Masskonfektion') IS NULL
     CREATE DATABASE Masskonfektion COLLATE Latin1_General_100_CI_AS_SC;
 GO
 
+-- Express schließt ungenutzte Datenbanken sonst nach jeder Verbindung und öffnet sie langsam neu.
+ALTER DATABASE Masskonfektion SET AUTO_CLOSE OFF;
+GO
+
 -- Lesende Abfragen blockieren keine schreibenden (und umgekehrt).
 IF EXISTS (
     SELECT 1

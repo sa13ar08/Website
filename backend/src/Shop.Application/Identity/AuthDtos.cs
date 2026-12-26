@@ -34,6 +34,15 @@ public sealed record RefreshTokenRequest(
     [StringLength(128, ErrorMessage = "Das Refresh-Token ist ungültig.")]
     string RefreshToken);
 
+public sealed record ChangePasswordRequest(
+    [Required(ErrorMessage = "Bitte das aktuelle Passwort angeben.")]
+    [StringLength(128, ErrorMessage = "Das Passwort ist zu lang.")]
+    string CurrentPassword,
+
+    [Required(ErrorMessage = "Bitte das neue Passwort angeben.")]
+    [StringLength(128, MinimumLength = 12, ErrorMessage = "Das Passwort muss 12 bis 128 Zeichen lang sein.")]
+    string NewPassword);
+
 public sealed record AuthResponse(
     string AccessToken,
     DateTime AccessTokenExpiresAt,

@@ -32,6 +32,7 @@ public static class DependencyInjection
 
         services.AddDbContext<ShopDbContext>(options => options.UseSqlServer(connectionString));
         services.AddScoped<IProfileRepository, ProfileRepository>();
+        services.AddScoped<IAddressRepository, AddressRepository>();
         services.AddSingleton(TimeProvider.System);
 
         return services.AddIdentityAndJwt(configuration);

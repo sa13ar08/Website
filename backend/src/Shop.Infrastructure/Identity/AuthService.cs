@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -110,6 +111,25 @@ public sealed class AuthService(
         }
     }
 
+    public async Task<AuthResponse> ChangePasswordAsync(
+        long userId, ChangePasswordRequest request, CancellationToken cancellationToken)
+    {
+        // Ein noch gültiges JWT kann zu einem inzwischen gelöschten Konto gehören.
+        var user = await userManager.FindByIdAsync(userId.ToString()) ?? throw InvalidSession();
+
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+
+        EnsureSucceeded(await userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword));
+
+        // Falls jemand das alte Passwort kannte, fliegt er jetzt überall raus.
+        await RevokeAsync(t => t.UserId == userId, cancellationToken);
+
+        var response = await IssueTokensAsync(user, Guid.NewGuid(), cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return response;
+    }
+
     private Task<RefreshToken?> FindTokenAsync(string refreshToken, CancellationToken cancellationToken)
     {
         var hash = TokenFactory.Hash(refreshToken);
@@ -131,11 +151,15 @@ public sealed class AuthService(
         return new AuthResponse(access.Token, access.ExpiresAt, refresh.Token, refresh.ExpiresAt);
     }
 
-    private Task RevokeSessionAsync(Guid sessionId, CancellationToken cancellationToken)
+    private Task RevokeSessionAsync(Guid sessionId, CancellationToken cancellationToken) =>
+        RevokeAsync(t => t.SessionId == sessionId, cancellationToken);
+
+    private Task RevokeAsync(Expression<Func<RefreshToken, bool>> filter, CancellationToken cancellationToken)
     {
         DateTime? now = Now;
         return dbContext.RefreshTokens
-            .Where(t => t.SessionId == sessionId && t.RevokedAt == null)
+            .Where(filter)
+            .Where(t => t.RevokedAt == null)
             .ExecuteUpdateAsync(update => update.SetProperty(t => t.RevokedAt, now), cancellationToken);
     }
 
@@ -151,8 +175,13 @@ public sealed class AuthService(
             throw new ConflictException("email_taken", "Zu dieser E-Mail-Adresse gibt es bereits ein Konto.");
         }
 
+        if (result.Errors.Any(e => e.Code == "PasswordMismatch"))
+        {
+            throw new BusinessRuleException("current_password_wrong", "Das aktuelle Passwort ist falsch.");
+        }
+
         throw new BusinessRuleException(
-            "registration_invalid", string.Join(" ", result.Errors.Select(e => e.Description)));
+            "account_invalid", string.Join(" ", result.Errors.Select(e => e.Description)));
     }
 
     private static AuthenticationFailedException InvalidCredentials() => new(

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Shop.Application.Customers;
+using Shop.Domain.Customers;
 
 namespace Shop.Infrastructure.Persistence.Repositories;
 
@@ -29,4 +30,10 @@ public sealed class ProfileRepository(ShopDbContext dbContext) : IProfileReposit
 
         return new ProfileDto(data.Email!, data.FirstName, data.LastName, data.Phone, roles);
     }
+
+    public Task<CustomerProfile?> FindAsync(long userId, CancellationToken cancellationToken) =>
+        dbContext.CustomerProfiles.SingleOrDefaultAsync(p => p.UserId == userId, cancellationToken);
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken) =>
+        dbContext.SaveChangesAsync(cancellationToken);
 }
